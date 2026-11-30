@@ -1,0 +1,2479 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\Urlmuskip=0mu plus 3mu
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks
+  \do\-\do\_\do\.\do\/\do\=\do\&}
+
+\hypersetup{
+  pdftitle={AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block},
+  pdfauthor={Kenan Xu and Xiangfeng Wang},
+  pdfsubject={Periodic nonconvergence of direct three-block ADMM with an identity third constraint coefficient},
+  pdfkeywords={ADMM, multi-block convex optimization, slack-variable reformulation, KKT conditions, periodic nonconvergence, piecewise-affine iteration, multiplier relaxation, research harness, AI-assisted discovery, AI for mathematics}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{prooflemma}{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\setlist[itemize]{leftmargin=2em,itemsep=0.35ex,topsep=0.6ex}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.4ex,topsep=0.6ex}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ind}{\iota}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+
+\title{AI-Assisted Discovery and Construction of a Counterexample to the
+Convergence of Three-Block ADMM with the Identity Matrix as Its Third
+Constraint Block%
+\thanks{Code, certificates, prompts, and workspace manifests are available at
+\url{https://github.com/ConanXu-math/identity-slack-admm-cycle-certificate}.}%
+\thanks{We thank Professor Bingsheng He for encouraging us to investigate
+this problem with AI and for discussions during the research.}}
+
+\author{
+Kenan Xu\thanks{School of Mathematical Sciences, East China Normal University, Shanghai 200241, P.R. China.} \and 
+Xiangfeng Wang\thanks{Key Laboratory of Mathematics and Engineering Applications (MoE) and School of Mathematical Sciences, East China Normal University, Shanghai 200241, P.R. China.}
+}
+\date{}
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  We study the convergence of the direct three-block alternating direction
+  method of multipliers (ADMM) for coupled linear inequalities reformulated
+  as \(Ax+By+z=b,\ z\ge 0\). We construct two rational quadratic
+  counterexamples with strongly convex objectives in the first two blocks.
+  They yield a bounded orbit of least period \(66\) and a locally attracting
+  orbit of least period \(23\), respectively. Both admit formulations with
+  three identity constraint matrices. If the first two objectives are
+  strongly convex with Lipschitz continuous gradients and \([A\ B]\) has full
+  row rank, sufficiently small multiplier step sizes \(\tau\) ensure
+  R-linear convergence for any fixed penalty parameter \(\beta>0\).
+  For each relative multiplier step size \(\tau/\beta\in(0,80/119]\), a
+  quadratic program satisfying these assumptions yields bounded
+  nonconvergent iterates. The step size bound therefore depends on the
+  problem data. We verify the orbits in exact rational arithmetic and compare
+  the search strategies and resource use of the two AI-assisted constructions.
+\end{abstract}
+
+\medskip
+
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Problem Formulation}
+\label{sec:identity-slack}
+
+The alternating direction method of multipliers (ADMM) exploits separability
+by minimizing the augmented Lagrangian successively over the variable
+blocks. It is widely used for convex models with separable objectives and
+coupled linear constraints
+\cite{BPCPE2011}. We consider its direct three-block extension for the model
+\begin{equation}
+\label{eq:general-three-block}
+  \begin{aligned}
+    \min_{x_1,x_2,x_3}\quad
+    &\theta_1(x_1)+\theta_2(x_2)+\theta_3(x_3)\\
+    \text{s.t.}\quad
+    &A_1x_1+A_2x_2+A_3x_3=b,
+  \end{aligned}
+\end{equation}
+where, for \(i=1,2,3\),
+\(x_i\in\R^{n_i}\), \(A_i\in\R^{m\times n_i}\), \(b\in\R^m\), and
+\(\theta_i:\R^{n_i}\to(-\infty,+\infty]\) is proper, closed, and convex.
+Indicator functions allow \(\theta_i\) to include block constraints. We assume
+that the problem has a solution.
+The two-block method converges under standard assumptions
+\cite{BPCPE2011,EB1992}. The direct three-block extension can fail to converge
+\cite{CHYY2016}. We study the subclass in which \(n_3=m\), \(A_3=I_m\),
+and the third objective is the indicator of the nonnegative orthant.
+
+This subclass arises from the inequality-constrained problem
+\begin{equation}
+\label{eq:inequality-problem}
+  \begin{aligned}
+    \min_{x,y}\quad &F(x)+G(y)\\
+    \text{s.t.}\quad &Ax+By\leq b,
+  \end{aligned}
+\end{equation}
+where \(F:\R^{n_x}\to(-\infty,+\infty]\) and
+\(G:\R^{n_y}\to(-\infty,+\infty]\) are proper, closed, and convex,
+\(A\in\R^{m\times n_x}\), \(B\in\R^{m\times n_y}\), and \(b\in\R^m\).
+All vector inequalities are understood componentwise, and
+\(\R_+^m:=\{u\in\R^m:u\geq0\}\).
+For a nonempty closed convex set \(C\), let \(\ind_C\) denote its indicator.
+It satisfies
+\(\ind_C(u)=0\) for \(u\in C\) and \(\ind_C(u)=+\infty\) otherwise.
+Introducing a nonnegative slack variable gives
+\begin{equation}
+\label{eq:slack-problem}
+  \begin{aligned}
+    \min_{x,y,z}\quad &F(x)+G(y)+\ind_{\R_+^m}(z)\\
+    \text{s.t.}\quad &Ax+By+z=b.
+  \end{aligned}
+\end{equation}
+This reformulation is standard in multiblock ADMM for linear inequalities
+\cite{HL2017}. Every feasible \((x,y)\) determines a unique
+\(z=b-Ax-By\geq0\), with the same objective value in both formulations.
+The resulting problem has the form \eqref{eq:general-three-block}
+with \((x_1,x_2,x_3)=(x,y,z)\) and \((A_1,A_2,A_3)=(A,B,I_m)\).
+The reformulation fixes the slack coefficient to the identity for any
+\(A\) and \(B\). A separate update of \(z\) is a projection onto
+\(\R_+^m\) and leaves the subproblems for \(F\) and \(G\) separate.
+Related work on quadratic programming groups the slack variables in a
+two-block ADMM formulation \cite{LGSP2026}.
+For \(\beta>0\) and \(\lambda\in\R^m\), define the augmented Lagrangian by
+\begin{equation}
+\label{eq:lagrangian}
+  \mathcal L_\beta(x,y,z,\lambda)
+  =F(x)+G(y)+\ind_{\R_+^m}(z)
+  -\lambda^\top r+\frac{\beta}{2}\lVert r\rVert^2,
+  \qquad r=Ax+By+z-b\in\R^m.
+\end{equation}
+Assume that the subproblems attain their minima. Direct three-block ADMM
+updates the primal blocks in Gauss--Seidel order and then updates the
+multiplier, in the order \(x\to y\to z\to\lambda\) given below.
+\begin{subequations}
+\label{eq:direct-admm}
+\begin{align}
+  x^{k+1}&\in\argmin_x
+    \mathcal L_\beta(x,y^k,z^k,\lambda^k),\label{eq:direct-x}\\
+  y^{k+1}&\in\argmin_y
+    \mathcal L_\beta(x^{k+1},y,z^k,\lambda^k),\label{eq:direct-y}\\
+  z^{k+1}&\in\argmin_z
+    \mathcal L_\beta(x^{k+1},y^{k+1},z,\lambda^k),\label{eq:direct-z}\\
+  \lambda^{k+1}&=\lambda^k-\beta
+    (Ax^{k+1}+By^{k+1}+z^{k+1}-b).\label{eq:direct-lambda}
+\end{align}
+\end{subequations}
+The slack update in \eqref{eq:direct-admm} is
+\[
+  z^{k+1}=\bigl[b-Ax^{k+1}-By^{k+1}+\beta^{-1}\lambda^k\bigr]_+,
+\]
+where \([u]_+\) denotes componentwise projection onto the nonnegative orthant.
+We use the normal-cone convention
+\[
+  N_C(u)=\{v:\langle v,w-u\rangle\leq0\ \text{for every }w\in C\},
+  \qquad u\in C.
+\]
+With the sign convention in \eqref{eq:lagrangian}, a KKT point of
+\eqref{eq:slack-problem} satisfies
+\begin{equation}
+\label{eq:kkt}
+  \begin{gathered}
+    A^\top\lambda^\star\in\partial F(x^\star),\qquad
+    B^\top\lambda^\star\in\partial G(y^\star),\\
+    Ax^\star+By^\star+z^\star=b,\qquad
+    z^\star\in\R_+^m,\qquad
+    \lambda^\star\in N_{\R_+^m}(z^\star).
+  \end{gathered}
+\end{equation}
+
+\subsection{Related Work}
+\label{sec:related-work}
+
+Chen et al.\ construct divergence examples for direct three-block ADMM with
+general constraint matrices, including a strongly convex example
+\cite{CHYY2016}. Cai et al.\ prove convergence when the third objective is
+strongly convex and the penalty parameter and operators meet additional
+conditions \cite{CHY2017}. For an identity third constraint matrix, Lin,
+Ma, and Zhang prove convergence under assumptions that include a smooth,
+strongly convex third objective with condition number below \(1.0798\)
+\cite{LMZ2018}. The third objective in \eqref{eq:slack-problem} is the
+nonsmooth indicator of \(\R_+^m\). The case \(A_3=I_m\),
+\(\theta_3=\ind_{\R_+^m}\) remains open under these results.
+
+He, Xu, and Yuan discuss the convergence issue raised by introducing
+auxiliary variables for linear inequalities and develop prediction--correction
+ADMM schemes for such models \cite{HXY2023}. Proximal and back-substitution
+variants also give convergence guarantees \cite{LST2015,HTY2012,HY2018}.
+Hong and Luo prove linear convergence of multiblock ADMM under error-bound
+assumptions and a sufficiently small multiplier step size \cite{HL2017}.
+
+We ask whether the identity constraint matrix and orthant projection suffice
+for convergence of \eqref{eq:direct-admm} when \(F\) and \(G\) are strongly
+convex quadratics. Bingsheng He also discussed this question in a talk
+\cite{hebma}. An explicit counterexample settles the question for this
+subclass. A locally attracting periodic orbit further shows that
+nonconvergence can occur from an open set of initial values in the block
+coordinates.
+
+\subsection{Main Results}
+\label{sec:main-results}
+
+\begin{itemize}
+\item \textbf{Periodic nonconvergence.}
+For a rational quadratic program (QP) with \(A=B=I_2\), strongly convex
+\(F,G\), and a unique KKT point, direct three-block ADMM admits a bounded
+non-KKT orbit of least period \(66\) (Theorem~\ref{thm:main}). The orbit persists under small data
+perturbations (Corollary~\ref{cor:robustness}).
+\item \textbf{Problem-dependent multiplier step sizes.}
+With smooth, strongly convex \(F,G\) and full-row-rank \([A\ B]\),
+sufficiently small multiplier step sizes yield R-linear convergence
+(Proposition~\ref{prop:general-small-dual-step}), with sharper ranges
+for the period-\(66\) problem (Theorem~\ref{thm:relaxation}). For every
+\(\vartheta=\tau/\beta\in(0,80/119]\), a strongly convex quadratic instance
+yields bounded nonconvergent iterates (Theorem~\ref{thm:no-universal-dual-step}).
+\item \textbf{Locally attracting orbit.}
+A non-KKT orbit of least period \(23\) attracts iterates initialized in an
+explicit invariant ellipsoid in the \((y,z+\lambda)\) coordinates
+(Proposition~\ref{prop:k3-period23}). The QP admits an equivalent formulation
+with three identity constraint matrices (Corollary~\ref{cor:k3-identity-block-equivalence}).
+\end{itemize}
+
+The two counterexamples were constructed with coding agents. Their search
+methods, researcher guidance, resource use, and verification procedures are
+reported in Section~\ref{sec:ai-comparison}. Appendix~\ref{app:discovery-provenance}
+lists the supporting records.
+
+\subsection{Paper Organization}
+\label{sec:organization}
+
+Section~\ref{sec:counterexample} verifies the period-\(66\) counterexample,
+Section~\ref{sec:relaxation} analyzes the multiplier step size, and
+Section~\ref{sec:route-comparison} establishes local attraction for the
+period-\(23\) example. Section~\ref{sec:ai-comparison} describes the
+AI-assisted constructions, and Section~\ref{sec:conclusion} discusses their
+implications. Appendices A and B give proofs and certificates. Appendix C
+records the research process and verification commands.
+
+\section{A Period-66 Counterexample}
+\label{sec:counterexample}
+
+We construct a quadratic program with three identity constraint matrices
+for which direct ADMM generates a bounded non-KKT periodic orbit. In the
+\((y,z+\lambda)\) coordinates, the prescribed projection branches define an
+affine return map. Its fixed point gives a periodic orbit once the
+projection signs are verified at each step.
+
+\subsection{Problem Data and Main Theorem}
+\label{sec:instance}
+
+Set \(A=B=I_2\), \(\beta=1\), and consider
+\begin{equation}
+\label{eq:counterexample-qp}
+  \begin{aligned}
+    \min_{x,y,z\in\R^2}\quad
+    &\frac12x^\top Q_1x+\frac12y^\top Q_2y+\ind_{\R_+^2}(z)\\
+    \text{s.t.}\quad &x+y+z=\bar b.
+  \end{aligned}
+\end{equation}
+Define
+\[
+  M=(Q_1+I_2)^{-1},\qquad N=(Q_2+I_2)^{-1}.
+\]
+The updates in \eqref{eq:direct-admm} then become
+\begin{subequations}
+\label{eq:specialized-admm}
+\begin{align}
+  x^{k+1}
+  &=M(\bar b-y^k-z^k+\lambda^k),\label{eq:specialized-x}\\
+  y^{k+1}
+  &=N(\bar b-x^{k+1}-z^k+\lambda^k),\label{eq:specialized-y}\\
+  z^{k+1}
+  &=\bigl[\bar b-x^{k+1}-y^{k+1}+\lambda^k\bigr]_+,
+    \label{eq:specialized-z}\\
+  \lambda^{k+1}
+  &=\lambda^k-
+    (x^{k+1}+y^{k+1}+z^{k+1}-\bar b).
+    \label{eq:specialized-lambda}
+\end{align}
+\end{subequations}
+Let
+\begin{equation}
+\label{eq:short-data}
+  \varepsilon=\frac1{1000},\qquad
+  \mu=\frac{8957}{10000},\qquad
+  \nu=\frac{999}{1000},\qquad
+  d_1=(-1,20)^\top,\qquad d_2=(-1,10)^\top,
+\end{equation}
+and define
+\begin{equation}
+\label{eq:MNQ-data}
+\begin{aligned}
+  M&=\varepsilon I_2+(\mu-\varepsilon)
+       \frac{d_1d_1^\top}{d_1^\top d_1},
+  &Q_1&=M^{-1}-I_2,\\
+  N&=\varepsilon I_2+(\nu-\varepsilon)
+       \frac{d_2d_2^\top}{d_2^\top d_2},
+  &Q_2&=N^{-1}-I_2.
+\end{aligned}
+\end{equation}
+
+To construct a KKT point, choose
+\[
+  z^\star=(0,1)^\top,\qquad \lambda^\star=(-1,0)^\top,
+\]
+and set
+\begin{equation}
+\label{eq:b-data}
+  x^\star=Q_1^{-1}\lambda^\star,\qquad
+  y^\star=Q_2^{-1}\lambda^\star,\qquad
+  \bar b=x^\star+y^\star+z^\star.
+\end{equation}
+By construction,
+\[
+  Q_1x^\star=\lambda^\star,\qquad
+  Q_2y^\star=\lambda^\star,\qquad
+  x^\star+y^\star+z^\star=\bar b,\qquad
+  \lambda^\star\in N_{\R_+^2}(z^\star),
+\]
+so \((x^\star,y^\star,z^\star,\lambda^\star)\) satisfies the KKT conditions
+\eqref{eq:kkt}.  Every entry of \(Q_1,Q_2,\bar b\) is rational.  Moreover,
+\begin{equation}
+\label{eq:Q-spectra-short}
+  \sigma(Q_1)=\left\{999,\frac{1043}{8957}\right\},
+  \qquad
+  \sigma(Q_2)=\left\{999,\frac1{999}\right\},
+\end{equation}
+where \(\sigma(Q)\) denotes the spectrum.  Thus \(Q_1,Q_2\succ0\).
+Strong convexity in \((x,y)\) and the constraint give a unique primal
+solution. The relation \(Q_1x^\star=\lambda^\star\) determines the unique
+multiplier. Each ADMM subproblem also has a unique minimizer, so the
+iteration is single-valued.
+
+\begin{theorem}[Exact rational period-\(66\) counterexample]
+\label{thm:main}
+For the problem \eqref{eq:counterexample-qp}--\eqref{eq:b-data}, there is a
+rational initial point from which direct three-block ADMM
+\eqref{eq:direct-admm} generates a bounded non-KKT orbit of least period
+\(66\). Its strict projection sign sequence is
+\begin{equation}
+\label{eq:mask-word}
+  \mathcal W=(00)^2(01)^{64},
+\end{equation}
+where the \(i\)-th bit is \(1\) if the corresponding projection input is
+positive and \(0\) if it is negative.
+All \(132\) projection sign inequalities hold with a common margin greater
+than \(10^{-3}\). Thus direct three-block ADMM can fail to converge even
+with an identity third constraint matrix.
+\end{theorem}
+
+\subsection{Periodic Orbit and Projection Branches}
+\label{sec:orbit-geometry}
+
+Figure~\ref{fig:cycle-geometry} shows the orbit in Theorem~\ref{thm:main}
+in the coordinates \(q^k=z^k+\lambda^k\), together with the corresponding
+KKT coordinate \(q^\star=(-1,1)\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_en/fig_cycle_geometry.pdf}
+\caption{The period-\(66\) orbit in \(q=z+\lambda\) coordinates (a) and the
+second component of \(q\) over one period (b). Red squares mark \(k=0,1\) in branch \(00\), and open blue circles
+mark selected iterates in branch \(01\). Arrows indicate the iteration
+order, and the star marks the KKT coordinate \(q^\star=(-1,1)\). In panel
+(b), the shaded strip marks the first two steps and the dashed line marks
+\(q_2^k=0\). The plotted values come from the exact rational orbit.}
+\label{fig:cycle-geometry}
+\end{figure}
+
+The dominant conjugate eigenvalues of \(T_{01}\) have modulus approximately
+\(1.00018\) and arguments of magnitude \(0.0951955\approx2\pi/66\).
+The spectral radius of the other branch is \(\rho(T_{00})\approx0.97058\).
+These values motivate
+the sequence \((00)^2(01)^{64}\), with two updates on a Schur-stable branch
+and \(64\) updates on a branch with a nearly rotational mode.
+
+\subsection{Block Form of the ADMM Iteration and Period Verification}
+\label{sec:reduction}
+
+To verify Theorem~\ref{thm:main}, we substitute the minimizer of the
+\(x\)-subproblem and use the projection to recover the slack variable and
+multiplier. For quadratic programs with a fixed active set, the local ADMM
+iteration can be written as a linear or affine recurrence
+\cite{B2013,GTSJ2015,LFP2017}. Here the orbit visits two projection regions,
+so we compose the affine maps and verify the signs at each step of the
+period.
+
+Define the orthant-projection input
+\begin{equation}
+\label{eq:q-definition}
+  q^{k+1}=\bar b-x^{k+1}-y^{k+1}+\lambda^k.
+\end{equation}
+The \(z\)- and multiplier updates give
+\begin{equation}
+\label{eq:projection-identity}
+  z^{k+1}=[q^{k+1}]_+,\qquad
+  \lambda^{k+1}=[q^{k+1}]_-,\qquad
+  q^{k+1}=z^{k+1}+\lambda^{k+1}.
+\end{equation}
+For \(a\in\R^2\), write
+\(([a]_+)_i=\max\{a_i,0\}\), \(([a]_-)_i=\min\{a_i,0\}\), and
+\((|a|)_i=|a_i|\) for \(i=1,2\).
+By \eqref{eq:projection-identity}, \(q^{k+1}\) determines both \(z^{k+1}\)
+and \(\lambda^{k+1}\). Since
+\(z^{k+1}=\Pi_{\R_+^2}(q^{k+1})\), the projection optimality condition gives
+\[
+  \lambda^{k+1}=q^{k+1}-z^{k+1}
+  \in N_{\R_+^2}(z^{k+1}).
+\]
+After updating the slack variable and multiplier, we write the iteration
+variables as a block vector
+\[
+  s^k=((y^k)^\top,(q^k)^\top)^\top\in\R^4.
+\]
+Using \(z-\lambda=|q|\), we recover the slack variable and multiplier and
+compute the next \(x\)-update as follows.
+\begin{equation}
+\label{eq:raw-reconstruction}
+  z=[q]_+,\qquad \lambda=[q]_-,\qquad
+  x^+=M(\bar b-y-z+\lambda)=M(\bar b-y-|q|).
+\end{equation}
+Define \(p:=\bar b-x^+-z+\lambda\) and \(g:=(I_2-M)\bar b\).  Substitution
+gives the piecewise-affine recurrence in the two blocks \(y\) and \(q\)
+\begin{subequations}
+\label{eq:signed-recurrence}
+\begin{align}
+  p&=My-(I_2-M)|q|+g,\label{eq:signed-p}\\
+  y^+&=Np,\label{eq:signed-y}\\
+  q^+&=\bar b-x^+-y^++\lambda
+       =p+z-y^+=(I_2-N)p+[q]_+.\label{eq:signed-q}
+\end{align}
+\end{subequations}
+With the reconstruction in \eqref{eq:raw-reconstruction}, this recurrence
+agrees with ADMM from the first completed slack and multiplier updates
+onward.
+
+Let \(q\) have no zero components. Its sign pattern determines the matrix
+\(D=\diag(\mathbf 1_{\{q_1>0\}},\mathbf 1_{\{q_2>0\}})\). Then
+\([q]_+=Dq\) and \(|q|=S_Dq\), where \(S_D=2D-I_2\).  Hence, on the
+corresponding polyhedral projection region,
+\eqref{eq:signed-recurrence} is the affine update with the block matrix
+\begin{equation}
+\label{eq:branch-map}
+\begin{aligned}
+  s^+&=T_Ds+h,\\
+  T_D&=
+  \begin{pmatrix}
+    NM&-N(I_2-M)S_D\\
+    (I_2-N)M&D-(I_2-N)(I_2-M)S_D
+  \end{pmatrix},
+  & h&=\binom{Ng}{(I_2-N)g}.
+\end{aligned}
+\end{equation}
+The orbit visits the projection regions associated with
+\(D_{00}=\diag(0,0)\) and \(D_{01}=\diag(0,1)\).  Write
+\(T_{00}:=T_{D_{00}}\) and \(T_{01}:=T_{D_{01}}\), and represent each affine
+update in homogeneous coordinates by
+\begin{equation}
+\label{eq:affine-lift}
+  L_\omega=\begin{pmatrix}T_\omega&h\\0&1\end{pmatrix}
+  \in\R^{5\times5},
+  \qquad \omega\in\{00,01\}.
+\end{equation}
+Composing the affine updates in the order prescribed by
+\eqref{eq:mask-word} gives
+\begin{equation}
+\label{eq:period-map}
+  L_{01}^{64}L_{00}^2=
+  \begin{pmatrix}\mathcal P&a\\0&1\end{pmatrix}.
+\end{equation}
+Here \(\mathcal P\in\Q^{4\times4}\) and \(a\in\Q^4\).  Exact rational
+elimination verifies \(\det(I_4-\mathcal P)\neq0\).  Hence
+\(s^{66}=s^0\) has the unique rational solution
+\begin{equation}
+\label{eq:period-initialization}
+  s^0=(I_4-\mathcal P)^{-1}a\in\Q^4.
+\end{equation}
+The objectives in \(x\) and \(y\) are homogeneous quadratics, so the nonzero
+offset \(a\) in the return map comes from the right-hand side \(\bar b\).
+Prescribing a sequence of branches and solving the return-map equation
+is related to the construction of cycling counterexamples in \cite{GDT2023}.
+Here each iterate must also satisfy the sign conditions of its prescribed
+projection region.
+
+Starting at the fixed point \eqref{eq:period-initialization}, we evaluate
+\eqref{eq:signed-recurrence} in exact rational arithmetic and obtain
+\begin{equation}
+\label{eq:strict-signs}
+  q_1^k<0\quad(0\leq k<66),\qquad
+  q_2^k<0\quad(k=0,1),\qquad
+  q_2^k>0\quad(2\leq k<66).
+\end{equation}
+More precisely, if \(\delta_k=0\) for \(k=0,1\) and \(\delta_k=1\) otherwise,
+then
+\begin{equation}
+\label{eq:strict-margin}
+  \min_{0\leq k<66}
+  \min\{-q_1^k,(2\delta_k-1)q_2^k\}
+  >\frac1{1000}.
+\end{equation}
+Hence the orthant projection produces the prescribed branch sequence
+\((00)^2(01)^{64}\).
+
+Equation~\eqref{eq:raw-reconstruction} recovers the full ADMM sequence.  Define
+\[
+  x^0=M(\bar b-y^{65}-|q^{65}|).
+\]
+Together with \(z^0=[q^0]_+\) and \(\lambda^0=[q^0]_-\), this gives
+\((x^0,y^0,z^0,\lambda^0)\in\Q^8\). The update from index \(65\) returns
+to this initial point.
+If the ADMM sequence had a proper subperiod, its projection-sign sequence
+would be a proper repetition.  The only possible repetition factor is two,
+because the sequence has length \(66\) and contains exactly two occurrences
+of \(00\).  Its two length-\(33\) halves, however, contain different numbers
+of \(00\) symbols.  The first return therefore occurs at step \(66\).
+The unique KKT point is a fixed point of the single-valued ADMM map. The
+nonconstant periodic sequence is therefore disjoint from the KKT point,
+which proves the theorem.
+
+Corollary~\ref{cor:robustness} uses the strict projection margin and the
+nonsingular period equation to show that the orbit persists under
+sufficiently small perturbations of the problem data.
+
+\section{Multiplier Step Sizes and Convergence}
+\label{sec:relaxation}
+
+We now vary the multiplier step size while holding the augmented Lagrangian
+penalty \(\beta>0\) fixed. The update with step size \(\tau\) is
+\begin{equation}
+\label{eq:relaxed-update}
+  \lambda^{k+1}=\lambda^k-\tau
+  (Ax^{k+1}+By^{k+1}+z^{k+1}-b),
+  \qquad \tau>0.
+\end{equation}
+The standard update uses \(\tau=\beta\). We derive a step size bound for
+each fixed problem under the assumptions below, examine its dependence on
+the problem data, and use it to design a backtracking rule. We then analyze
+the period-\(66\) instance.
+
+\subsection{Convergence for Sufficiently Small Multiplier Step Sizes}
+\label{sec:small-step-convergence}
+
+Hong and Luo use primal and dual error bounds to show that the sum of the
+primal and dual gaps contracts for small multiplier step sizes
+\cite[Theorem~3.1 and (3.16)--(3.17)]{HL2017}.
+For \eqref{eq:slack-problem} with the slack variable updated last, we establish
+the required global error bounds under smoothness, strong convexity, and
+full row rank of \([A\ B]\).
+
+\begin{proposition}[Convergence for sufficiently small multiplier step sizes]
+\label{prop:general-small-dual-step}
+In \eqref{eq:slack-problem}, suppose that
+\(F:\R^{n_x}\to\R\) and \(G:\R^{n_y}\to\R\) are continuously
+differentiable, respectively \(\mu_F\)- and \(\mu_G\)-strongly convex,
+and have \(L_F\)- and \(L_G\)-Lipschitz gradients, where
+\(\mu_F,\mu_G>0\) and \(L_F,L_G<\infty\).
+Assume also that \([A\ B]\) has full row rank. For every fixed \(\beta>0\),
+there is a problem-dependent \(\bar\tau>0\) such that, for every
+\(0<\tau<\bar\tau\), the direct \(x\to y\to z\to\lambda\) iteration
+with \eqref{eq:relaxed-update} converges R-linearly to the unique KKT point
+from every finite initial point satisfying \(z^0\in\R_+^m\).
+\end{proposition}
+
+\begin{proof}
+Let \(u=(x,y,z)\), let \(\bar u(\lambda)\) minimize the augmented
+Lagrangian at fixed \(\lambda\), and set
+\(d_\beta(\lambda)=\min_u\mathcal L_\beta(u;\lambda)\). If \(\phi_0\)
+denotes the negative of the unaugmented dual objective, then
+\[
+  -d_\beta(\lambda)=\min_{\eta\in\R^m}\left\{
+    \phi_0(\eta)+\frac{1}{2\beta}\|\eta-\lambda\|^2
+  \right\}.
+\]
+Appendix~\ref{app:general-small-dual-step-proof} proves this identity and the
+residual error bound at a fixed multiplier. Define the sum of the gaps by
+\[
+  V^k=
+  \mathcal L_\beta(u^{k+1};\lambda^k)-d_\beta(\lambda^k)
+  +d_\beta(\lambda^\star)-d_\beta(\lambda^k),
+\]
+and write
+\(S_k=\|u^{k+1}-u^k\|^2\) and
+\(R_k=\|\nabla d_\beta(\lambda^k)\|^2\).
+Combining the Hong--Luo primal--dual gap calculation with the global primal
+and dual error bounds for \eqref{eq:slack-problem} gives
+finite positive constants
+\(\gamma,C,C_p,C_d\), depending only on the problem data and \(\beta\), such
+that
+\begin{equation}
+\label{eq:gap-descent-overview}
+  V^k-V^{k-1}
+  \leq-(\gamma-\tau C)S_k-\tau R_k,
+  \qquad
+  V^k\leq C_pS_k+C_dR_k.
+\end{equation}
+Hence \(0<\tau<\bar\tau:=\gamma/C\) implies
+\[
+  V^k\leq\rho V^{k-1},\qquad
+  \rho=\left(1+
+  \min\{(\gamma-\tau C)/C_p,\tau/C_d\}\right)^{-1}<1.
+\]
+The squared distance of the iterates to the KKT point is bounded by a
+constant multiple of \(V^k\). This gives R-linear convergence. Appendix~\ref{app:general-small-dual-step-proof}
+gives the bounds and the initialization used in their derivation.
+\end{proof}
+
+\subsection{Absence of a Uniform Multiplier Step Size Bound}
+\label{sec:no-uniform-step}
+
+To test whether the bound in Proposition~\ref{prop:general-small-dual-step}
+can be chosen uniformly, we consider strongly convex quadratic programs
+and use the relative multiplier step size \(\vartheta=\tau/\beta\).
+
+\begin{theorem}[Absence of a uniform bound on the relative multiplier step size]
+\label{thm:no-universal-dual-step}
+For every
+\[
+  0<\vartheta\leq\frac{80}{119},
+\]
+there is a QP of the form \eqref{eq:slack-problem} with \(m=3\),
+\(Q_1,Q_2\succ0\), and \([A\ B]\) of full row rank. From a finite feasible
+initial point for this QP, the direct \(x\to y\to z\to\lambda\) iteration
+with relative step size \(\vartheta\) generates a bounded nonconvergent
+sequence. Consequently, there is no \(\bar\vartheta>0\) that guarantees
+convergence for every problem in the class and every
+\(0<\vartheta<\bar\vartheta\).
+\end{theorem}
+
+\begin{proof}
+Fix \(\vartheta\). Appendices~\ref{app:no-universal-dual-step-proof}
+and~\ref{app:universal-step-obstruction} construct a continuous family of
+branch matrices \(U(\alpha):=U_D(r,\alpha)\), where
+\(D=\diag(1,0,0)\) and
+\(r=\sqrt{7\vartheta/(80-7\vartheta)}\). The branch is unstable at the
+degenerate endpoint \(\alpha=0\) and Schur stable at \(\alpha=\sqrt2-1\).
+By continuity, some interior \(\alpha_c\) satisfies \(\rho(U(\alpha_c))=1\).
+The associated problem has strongly convex quadratic objectives in the
+first two blocks, and \([A\ B]\) has full row rank. Continuity supplies the
+real parameter used in the existence statement of
+Theorem~\ref{thm:no-universal-dual-step}.
+Uniqueness of the KKT point excludes the eigenvalue \(+1\), so the remaining
+unit-circle mode generates a bounded nonconvergent error sequence.
+The strict projection margin keeps a sufficiently small perturbation in
+this mode on the same affine branch. The appendix constructs a feasible
+initial point and verifies boundedness of the full ADMM orbit.
+\end{proof}
+
+\subsection{Backtracking for the Multiplier Step Size}
+\label{sec:adaptive-step}
+
+When \(\bar\tau\) is unknown, the global error bounds give a backtracking
+rule that uses one primal sweep at each trial multiplier.
+
+\begin{corollary}[Adaptive multiplier step size with backtracking]
+\label{thm:adaptive-dual-step}
+Under the assumptions of Proposition~\ref{prop:general-small-dual-step},
+write \(u=(x,y,z)\), \(E=[A,B,I_m]\), and set
+\[
+\begin{aligned}
+  \kappa_p&:=
+    \frac{1+\max\{L_F,L_G\}+\beta\|E\|^2}
+    {\lambda_{\min}\!\left(
+      \diag(\mu_FI,\mu_GI,0)+\beta E^\top E\right)},\\
+  \operatorname{PG}_\lambda(u)
+    &:=u-\operatorname{prox}_h\!\left(u-\nabla s_\lambda(u)\right),
+    \qquad B_E(v):=\|E\|^2\kappa_p^2\|v\|^2,
+\end{aligned}
+\]
+Here \(h(u)=\iota_{\R_+^m}(z)\) and \(s_\lambda\) is the smooth part of
+\(\mathcal L_\beta(\cdot;\lambda)\). Let \(\mathcal G_\lambda\) denote one exact
+\(x\to y\to z\) Gauss--Seidel primal sweep at the fixed multiplier.
+Fix \(\chi,\delta\in(0,1)\) and \(\tau_{\max}>0\).
+Algorithm~\ref{alg:adaptive-dual-step} accepts a trial only when its
+\((\widehat v,\widehat D)\) satisfy
+\begin{equation}
+\label{eq:adaptive-gate}
+  \tau B_E(\widehat v)\leq(1-\chi)\widehat D.
+\end{equation}
+With exact block solves and exact evaluation of the acceptance test,
+backtracking terminates after finitely many trials at each iteration. The
+accepted step sizes have a positive lower bound independent of \(k\), and
+\(\{(u^{k+1},\lambda^k)\}_{k\geq1}\) converges globally at an R-linear rate.
+\end{corollary}
+
+\begin{algorithm}[H]
+\caption{ADMM with multiplier step size backtracking and exact trial primal updates}
+\label{alg:adaptive-dual-step}
+\begin{algorithmic}[1]
+\Require \(u^{\mathrm{init}},\lambda^0\);
+  \(\chi,\delta\in(0,1)\), \(\tau_{\max}>0\)
+\State \(u^1\gets\mathcal G_{\lambda^0}(u^{\mathrm{init}})\)
+\For{\(k=1,2,\ldots\)}
+  \State \(r^k\gets Eu^k-b\)
+  \For{\(j=0,1,2,\ldots\)}
+    \State \(\tau\gets\tau_{\max}\delta^j\);
+      \(\widehat\lambda\gets\lambda^{k-1}-\tau r^k\);
+      \(\widehat u\gets\mathcal G_{\widehat\lambda}(u^k)\)
+    \State \(\widehat v\gets\operatorname{PG}_{\widehat\lambda}(u^k)\);
+      \(\widehat D\gets
+      \mathcal L_\beta(u^k;\widehat\lambda)
+      -\mathcal L_\beta(\widehat u;\widehat\lambda)\)
+    \If{\(\tau B_E(\widehat v)\leq(1-\chi)\widehat D\)}
+      \State \((\tau_k,\lambda^k,u^{k+1})
+        \gets(\tau,\widehat\lambda,\widehat u)\);
+        \textbf{exit} inner loop
+    \Else
+      \State retain \((u^k,\lambda^{k-1})\)
+    \EndIf
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+If
+\[
+  F(x)=\tfrac12x^\top Q_1x+c_1^\top x,\qquad
+  G(y)=\tfrac12y^\top Q_2y+c_2^\top y,\qquad Q_1,Q_2\succ0,
+\]
+set
+\[
+  K=\diag(Q_1,Q_2,0)+\beta E^\top E,\qquad
+  B_K(v):=\beta^{-1}v^\top(K^{-1}+2I+K)v.
+\]
+Then \(B_K(v)\) is also an upper bound for
+\(\|E(u-\bar u(\lambda))\|^2\), so one may replace
+\eqref{eq:adaptive-gate} by
+\begin{equation}
+\label{eq:adaptive-k-gate}
+  \tau B_K(\widehat v)\leq(1-\chi)\widehat D,
+\end{equation}
+with the same termination and convergence guarantees. Appendix~\ref{app:adaptive-dual-step-proof}
+proves Corollary~\ref{thm:adaptive-dual-step} and the quadratic refinement.
+
+\subsection{Convergence for the Period-66 Problem}
+
+For the quadratic program \eqref{eq:counterexample-qp}, set \(\beta=1\)
+and eliminate \(x\) by substitution. In the resulting variables
+\(w=(y,z,\lambda)\in\R^6\), the iteration is affine on each projection
+region with sign pattern \(D\).
+\begin{equation}
+\label{eq:relaxed-affine-map}
+  w^+=T_D(\tau)w+a_D(\tau),
+  \qquad T_D(\tau)=T_D^{(0)}+\tau T_D^{(1)}.
+\end{equation}
+Only the multiplier block row depends on \(\tau\). Appendix~\ref{app:period66-branch-map}
+gives the block matrices. At the unique KKT point, \(q^\star=(-1,1)\), so
+the local branch is \(D_{01}\). Figure~\ref{fig:tau-regimes} shows the local
+stability boundary and the certified step size intervals.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_en/fig_tau_regimes.pdf}
+\caption{Local stability and certified step ranges for the fixed instance.
+Panel (a) shows the spectral radius on the \(D_{01}\) branch and the
+stability boundary \(\tau_c\). The spectral radius exceeds one in the
+interior of the shaded region. In panel (b), the blue segment marks
+\([0.49,0.51]\), the step size interval for convergence from a common
+local neighborhood.
+The red diamond marks the center of \([0.5-10^{-10},0.5+10^{-10}]\), the
+certified interval for the initial point in Theorem~\ref{thm:main}.}
+\label{fig:tau-regimes}
+\end{figure}
+
+\begin{theorem}[Multiplier step sizes for the period-\(66\) problem]
+\label{thm:relaxation}
+The following statements hold for the rational QP \eqref{eq:counterexample-qp}
+with multiplier update \eqref{eq:relaxed-update}.
+\begin{enumerate}
+  \item A single rational Lyapunov matrix and a single neighborhood with
+  a fixed projection sign pattern give uniform local linear convergence
+  to the unique KKT point for
+  \[
+    \frac{49}{100}\leq\tau\leq\frac{51}{100};
+  \]
+  \item The iteration started at the initial point of Theorem~\ref{thm:main}
+  converges to the KKT point whenever
+  \[
+    \left|\tau-\frac12\right|\leq10^{-10};
+  \]
+  \item For each fixed \(\tau\in(0,1)\), there exists a
+  \(\tau\)-dependent neighborhood in which the full projected iteration
+  converges linearly to the KKT point if and only if
+  \(0<\tau<\tau_c\), where
+  \[
+    0.9366061114<\tau_c<0.9366061115.
+  \]
+  Equivalently, \(T_{01}(\tau)\) is Schur stable exactly on this interval.
+  The neighborhood and contraction metric may depend on \(\tau\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Solving a Lyapunov equation at \(\tau=1/2\) gives a rational matrix. Exact
+endpoint tests and a quadratic chord identity extend contraction to
+\([0.49,0.51]\). Strict complementarity gives a neighborhood with a fixed
+projection sign pattern. For the specified period-\(66\) initial point, an
+exact \(232\)-step interval enclosure for
+\(|\tau-1/2|\leq10^{-10}\) lies in that neighborhood. Exact Schur recursion
+and a Sturm count identify the unique stability boundary \(\tau_c\).
+Within the strict \(D_{01}\) branch, the Lyapunov metric and the Banach
+fixed-point theorem give local linear convergence.
+The exact derivation, polynomial, and verification commands are in
+Appendices~\ref{app:period66-dual-step-proof}
+and~\ref{app:period66-dual-step-certificate}.
+\end{proof}
+
+The three assertions concern a common neighborhood over an interval of
+\(\tau\), the initial point in Theorem~\ref{thm:main}, and a local criterion
+for each fixed \(\tau\), respectively. Proposition~\ref{prop:general-small-dual-step}
+allows every finite initial point with \(z^0\in\R_+^m\) when the step size
+is below the problem-dependent bound \(\bar\tau\).
+
+\section{A Locally Attracting Period-23 Orbit}
+\label{sec:route-comparison}
+
+We construct a rational quadratic program with three equality constraints
+and a non-KKT orbit of least period \(23\). The orbit attracts trajectories
+from an open set of initial values in the block coordinates. Its return
+map is a contraction in a norm defined by a positive-definite rational
+matrix.
+
+\subsection{Construction and Verification of the Period-23 Orbit}
+\label{sec:k3-route}
+
+We write the iteration in the block variables \(v=(y,t)\), where
+\(t=z+\lambda\). The iteration is affine on each projection region.
+Composing the branch maps over one period gives a return map whose fixed
+point determines the orbit. Proposition~\ref{prop:k3-period23} verifies
+\(69\) strict projection sign inequalities and gives an invariant
+ellipsoid of initial values attracted to the orbit. Appendix~\ref{app:k3-period23}
+provides the proof and the reconstruction of the ADMM iterates.
+
+Consider the rational \(m=3\) QP with \(\beta=1\) and
+\begin{equation}
+\label{eq:k3-rational-data}
+\begin{gathered}
+\widehat A=
+\begin{bmatrix}
+ 5/36&1/60&25/97\\
+ 1/60&5/77&5/91\\
+ 25/97&5/91&11/12
+\end{bmatrix},
+\qquad
+\widehat B=
+\begin{bmatrix}
+ 4/61&1/54&5/83\\
+ 1/54&13/92&23/88\\
+ 5/83&23/88&53/58
+\end{bmatrix},\\[4pt]
+\widehat Q_x=
+\begin{bmatrix}
+ 85/93&-1/57&-3/11\\
+ -1/57&99/100&-5/86\\
+ -3/11&-5/86&7/78
+\end{bmatrix},
+\qquad
+\widehat Q_y=
+\begin{bmatrix}
+ 99/100&-1/51&-3/47\\
+ -1/51&72/79&-18/65\\
+ -3/47&-18/65&4/43
+\end{bmatrix},\\[4pt]
+\widehat b=
+\begin{bmatrix}-2/17\\-1/14\\56/73\end{bmatrix},
+\qquad
+\widehat c_1=
+\begin{bmatrix}33/98\\-33/25\\-24/55\end{bmatrix},
+\qquad
+\widehat c_2=
+\begin{bmatrix}-31/99\\19/36\\-11/20\end{bmatrix}.
+\end{gathered}
+\end{equation}
+The return map \(\Phi_{\rm per}(v)=M_{\rm per}v+c_{\rm per}\) in
+\eqref{eq:k3-return-map} composes the \(23\) affine maps along the branch
+sequence \(\mathcal W_{23}\). Its fixed point \(\widehat v^0\in\Q^6\) is
+rational. The verified projection sign sequence is
+\begin{equation}
+\label{eq:k3-sign-word}
+  \mathcal W_{23}
+  =(+,-,+)^5\,(-,+,+)^7\,(-,-,+)^2\,(-,-,-)\,(-,-,+)^8 .
+\end{equation}
+
+\begin{proposition}[Local attraction of the period-\(23\) orbit]
+\label{prop:k3-period23}
+For the rational data \eqref{eq:k3-rational-data},
+\(\widehat Q_x,\widehat Q_y\succ0\) and
+\(\det(\widehat A)\det(\widehat B)\neq0\).  The direct iteration
+\eqref{eq:direct-admm}, with \(\beta=1\), applied to
+\begin{equation}
+\label{eq:k3-counterexample}
+  \begin{aligned}
+    \min_{x,y,z\in\R^3}\quad
+    &\frac12x^\top\widehat Q_x x+\widehat c_1^\top x
+      +\frac12y^\top\widehat Q_y y+\widehat c_2^\top y
+      +\ind_{\R_+^3}(z)\\
+    \text{s.t.}\quad
+    &\widehat A x+\widehat B y+z=\widehat b,
+  \end{aligned}
+\end{equation}
+has the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The QP has a unique primal--dual KKT point.
+
+  \item Direct ADMM has a non-KKT orbit of least period \(23\) with sign
+  sequence \eqref{eq:k3-sign-word}. The exponents count consecutive
+  occurrences of each pattern and sum to \(23\). All
+  \(23\times3=69\) projection inputs satisfy the strict margin bound
+  \[
+    \min_{0\leq k<23}\min_{1\leq i\leq3}|\widehat t_i^k|
+    >\frac1{250}.
+  \]
+
+  \item There is a rational matrix \(P\succ0\) for which
+  \begin{equation}
+  \label{eq:k3-certified-ellipsoid}
+    \mathcal E_{\rm cert}
+    :=\left\{\widehat v^0+e:e^\top Pe<\frac1{4000}\right\}
+  \end{equation}
+  is an open invariant set for the \(23\)-step return map
+  \eqref{eq:k3-return-map}.  Every \(v^0\in\mathcal E_{\rm cert}\) follows
+  the repeating pattern \(\mathcal W_{23}\) and converges phasewise to the
+  period-\(23\) sequence.
+\end{enumerate}
+Consequently, the reconstructed ADMM sequence is nonconvergent for every
+initial value \(v^0\in\mathcal E_{\rm cert}\) in the \((y,t)\) coordinates.
+\end{proposition}
+
+Appendix~\ref{app:k3-period23} gives the proof, including the branch maps,
+the return map, and the invariant ellipsoid. Nonsingularity of
+\(\widehat A\) and \(\widehat B\) gives the following equivalent formulation.
+
+\begin{corollary}[Equivalent formulation with identity constraint matrices]
+\label{cor:k3-identity-block-equivalence}
+Since \(\widehat A\) and \(\widehat B\) are nonsingular, the change of
+variables \(u=\widehat A x\), \(w=\widehat B y\) converts
+\eqref{eq:k3-counterexample} into an equivalent strongly convex QP with
+rational data and constraint matrix \([I_3,I_3,I_3]\). The transformed Hessians remain
+positive definite, so Proposition~\ref{prop:k3-period23} yields a locally
+attracting period-\(23\) orbit in the equivalent formulation.
+Appendix~\ref{app:k3-period23} gives the change-of-variables formulas.
+\end{corollary}
+
+Figure~\ref{fig:k3-period23-robustness} shows the verified branch sequence,
+projection margin, a slice of the invariant ellipsoid, and the spectral
+radius of the return matrix.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figures_en/fig_period23_robustness.pdf}
+\caption{Local attraction certificate for the period-\(23\) orbit.
+In panel (a), each column is one phase. Blue cells indicate positive
+projection inputs and pale cells indicate negative inputs. The vertical rules
+mark changes in the projection pattern. All \(69\) inputs have absolute value
+greater than \(1/250\). Panel (b) shows a slice of
+\(e^\top Pe<1/4000\) with \(\Delta y=0\) and \(\Delta t_3=0\).
+Panel (c) compares the numerical spectral radius of \(M_{\rm per}\) with one.
+The exact inequality \(P-M_{\rm per}^\top P M_{\rm per}\succ0\) establishes
+contraction of the return map.}
+\label{fig:k3-period23-robustness}
+\end{figure}
+
+\section{AI-Assisted Construction and Computational Records}
+\label{sec:ai-comparison}
+
+We describe how OpenAI Codex with GPT-5.6 Sol and Moonshot AI Kimi Code
+with Kimi K3 assisted the constructions in Sections~\ref{sec:counterexample}
+and~\ref{sec:route-comparison}. The records document the search variables,
+researcher guidance, resource use, and verification of the two
+counterexamples. Li et al.\ study related human--AI workflows in
+optimization \cite{LiLaiAnHuWen2026}.
+
+\subsection{Construction and Verification}
+
+The Codex run started from a workspace containing earlier derivations,
+experiments, and ADMM tools. Using the iteration in \((y,z+\lambda)\)
+coordinates, it searched resolvent parameters and candidate sequences of
+projection branches. The Kimi run started from an independent problem
+brief, relevant slides, and general rules. Its starting files omitted
+the Codex candidate and certificate. The researchers supplied prompts
+to continue the search. Kimi constructed QP candidates and detected
+branch sequences from the iterates. Its final period equation used the
+same block coordinates.
+
+The computational setup (research harness) comprises the coding agent,
+model, workspace, tools, instructions, retained files, and researcher
+guidance. Both constructions used exact arithmetic to check the original
+ADMM updates, projection signs, period closure, and least period. The
+local attraction proof also checks stability of the return map. The
+researchers reviewed the proofs and their assumptions.
+Figure~\ref{fig:research-loop} summarizes the searches, and
+Appendix~\ref{app:discovery-provenance} lists the supporting records.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures_en/fig_research_workflow.pdf}
+\caption{Two constructions based on the same block form of direct ADMM.
+Projection signs select the branch \(D\). Codex prescribes a branch sequence,
+and Kimi detects a repeating sequence from the iterates. Each route composes
+the branch maps over one period and solves for a fixed point of the
+resulting return map. The \(\varepsilon\) scan and Jury test refer to the
+original Kimi run.}
+\label{fig:research-loop}
+\end{figure}
+
+\subsection{System Configurations and Resource Use}
+
+\begin{table}[H]
+\centering
+\caption{Search methods and resource use for the two constructions.}
+\label{tab:workflow-comparison}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.163\textwidth}
+  >{\raggedright\arraybackslash}p{0.390\textwidth}
+  >{\raggedright\arraybackslash}p{0.390\textwidth}@{}}
+\toprule
+\textbf{Aspect} &
+\textbf{OpenAI Codex + GPT-5.6 Sol} &
+\textbf{Moonshot AI Kimi Code + Kimi K3}\\
+\midrule
+\textbf{Starting information and guidance} &
+Earlier derivations, experiments, and project-specific ADMM tools. The
+researchers adjusted the search in response to intermediate results. &
+Independent problem brief, relevant slides, general rules, and shell and
+Python tools. The researchers supplied continuation prompts.\\
+\midrule
+\textbf{Search variables} &
+Resolvents \((M,N)\) and a sequence of projection branches
+\((00)^2(01)^{64}\). &
+Quadratic-program data satisfying prescribed KKT conditions and a sequence
+of projection branches
+\(\mathcal W_{23}\).\\
+\midrule
+\textbf{Block variables} &
+\(s=(y,q)\in\R^4\) with \(q=z+\lambda\). The \(m=2\) example has three
+identity constraint matrices. &
+\(v=(y,t)\in\R^6\) with \(t=z+\lambda\). An invertible change of variables
+gives three identity constraint matrices for the \(m=3\) example.\\
+\midrule
+\textbf{Construction} &
+Use the branch spectra to select a nearly rotational branch and a stable
+branch. Choose problem data that realize the prescribed sequence. &
+Construct QP candidates, identify repeated branches from the iterates,
+and solve the return map's fixed-point equation.\\
+\midrule
+\textbf{Verification} &
+Exact checks of the ADMM updates, strict projection signs, period
+closure, and least period \(66\). &
+Exact verification of the period and a Jury stability certificate in the
+original run. The paper gives simpler rational data and an explicit
+invariant ellipsoid.\\
+\midrule
+\textbf{Periodic orbit} &
+Non-KKT orbit of least period \(66\) from a specified initial point. The
+branch sequence persists under small data perturbations. &
+Non-KKT orbit of least period \(23\) that attracts trajectories from an
+open set in the \((y,t)\) coordinates of a fixed problem.\\
+\midrule
+\textbf{Follow-up analysis} &
+Step sizes for local convergence and for convergence from the specified
+initial point. Dependence of the bound on the problem data. &
+Contraction of the return map and an explicit neighborhood of initial
+points from which the iterates approach the orbit phase by phase.\\
+\midrule
+\textbf{Use through first certificate} &
+About \(40\) estimated active hours and \(1.704\times10^9\) recorded
+tokens, including \(7.869\times10^6\) output tokens. &
+About \(9\) active hours after merging overlapping intervals and
+\(6.327\times10^7\) recorded tokens, including
+\(4.823\times10^5\) output tokens.\\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\parbox{0.98\linewidth}{\footnotesize
+Total tokens include cached input, other input, and output. Usage is
+measured through the first exact certificate. Appendix~\ref{app:discovery-provenance}
+specifies the accounting conventions.}
+\end{table}
+
+Through the first exact certificate, the Codex run recorded more active
+hours and more tokens, both overall and in output. Attributing the
+differences to a model, tool, or instruction would require controlled
+experiments with matched starting information, guidance, and accounting
+conventions.
+
+\subsection{Researcher Guidance and Subsequent Analysis}
+
+Fixed-branch instability gave the Codex run an initial numerical lead.
+The researchers required exact period closure and consistent projection
+signs at every step. The search then focused on realizable branch sequences
+and produced the period-\(66\) certificate. The multiplier analysis first
+varied \(\tau\) with the problem and initial point fixed, then investigated
+bounds over the problem class in Section~\ref{sec:relaxation}.
+
+The original Kimi run verified the period-\(23\) orbit in exact dyadic
+arithmetic and obtained a Jury stability certificate. The subsequent
+analysis supplied the rational data with smaller denominators and the
+explicit invariant ellipsoid in Proposition~\ref{prop:k3-period23}.
+The time and token totals in Table~\ref{tab:workflow-comparison} end at
+the first certificate.
+
+Figure~\ref{fig:research-harness} shows how the research setup and retained
+records support candidate construction, exact verification, and review.
+Appendix~\ref{app:discovery-provenance} links the mathematical claims to
+their proofs and verification programs and identifies the associated prompts
+and researcher guidance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures_en/fig_research_harness.pdf}
+\caption{Research harness for the two ADMM counterexamples. Failed checks
+inform revisions to the search or candidate. Candidates that pass the exact
+checks proceed to researcher review of the proof and claim scope.}
+\label{fig:research-harness}
+\end{figure}
+
+\section{Conclusions}
+\label{sec:conclusion}
+
+Direct three-block ADMM can cycle when the third block is a nonnegative
+slack variable with an identity constraint matrix. The period-\(66\)
+example has strongly convex quadratic objectives in the first two blocks,
+unique subproblem minimizers, and strict projection signs. Its bounded
+orbit persists under small perturbations of the problem data. For the
+period-\(23\) example, the non-KKT orbit attracts trajectories from an
+open set of initial values in the block coordinates of a fixed problem.
+That example admits a formulation with three identity constraint matrices.
+
+Proposition~\ref{prop:general-small-dual-step} gives convergence for
+sufficiently small multiplier step sizes. Theorem~\ref{thm:no-universal-dual-step}
+shows that the bound depends on the problem data. A convergence guarantee
+for the slack-variable formulation must account for the nonsmooth third
+objective and the update order.
+
+Open questions include conditions that exclude periodic switching, the
+exact range of multiplier step sizes that guarantees global convergence
+for a fixed problem, and the existence of shorter cycles with strict
+projection signs in the two-dimensional quadratic subclass. Other
+directions include inexact subproblem solutions, finite-precision
+arithmetic, alternative update orders, and more general cones.
+The exact certificates can be reproduced with the accompanying programs.
+Formal verification in a proof assistant remains open.
+
+% amsplain replaces consecutive identical author lists by \bysame.
+% Spell out the only repeated list so that no reference appears anonymous.
+\newcommand{\bysame}{Tianyi Lin, Shiqian Ma, and Shuzhong Zhang}
+{\small
+\bibliographystyle{amsplain}
+\bibliography{references}
+}
+ 
+
+\appendix
+
+\section{Multiplier Step Sizes and the Period-66 Certificate}
+\label{app:certificates}
+
+\subsection{Proof of Proposition~\ref{prop:general-small-dual-step}}
+\label{app:general-small-dual-step-proof}
+{\small
+\begin{proof}
+Write \(u=(x,y,z)\) and \(E=[A,B,I_m]\).  Decompose the augmented
+Lagrangian as
+\[
+  \mathcal L_\beta(u;\lambda)=s_\lambda(u)+h(u),
+\]
+where
+\[
+  s_\lambda(u)
+  :=F(x)+G(y)-\lambda^\top(Eu-b)
+    +\frac{\beta}{2}\|Eu-b\|^2,
+  \qquad
+  h(u):=\iota_{\R_+^m}(z).
+\]
+Set
+\[
+  d_\beta(\lambda)=\min_u\mathcal L_\beta(u;\lambda).
+\]
+We use the hypothesis \(z^0\in\R_+^m\) of
+Proposition~\ref{prop:general-small-dual-step}. The functions \(F\) and \(G\)
+are real-valued, and every \(z\)-update projects onto \(\R_+^m\). Thus
+\(\mathcal L_\beta(u^0;\lambda^0)\), the initial gaps, and the subsequent
+descent quantities are finite.
+Full row rank of \([A\ B]\) implies strict feasibility, since the equation
+\([A\ B](x,y)=b-z\) is solvable for any \(z>0\). Strong convexity gives a
+unique primal solution. With our multiplier sign convention, the negative
+of the unaugmented dual objective is
+\[
+  \phi_0(\lambda)
+  =F^*(A^\top\lambda)+G^*(B^\top\lambda)
+   -b^\top\lambda+\iota_{\R_-^m}(\lambda).
+\]
+Standard conjugacy results imply that an \(L\)-smooth convex function has a
+\(1/L\)-strongly convex conjugate \cite{BC2017}.  Hence \(F^*\) and
+\(G^*\) are \(1/L_F\)- and \(1/L_G\)-strongly convex, respectively.
+Consequently,
+\[
+  m_0=
+  \lambda_{\min}\!\left(
+    \frac{AA^\top}{L_F}+\frac{BB^\top}{L_G}
+  \right)>0,
+\]
+where strict positivity follows from the full-row-rank assumption.
+The multiplier is therefore unique.
+
+\begin{prooflemma}[Moreau-envelope identity]
+For every \(\lambda\in\R^m\),
+\begin{equation}
+\label{eq:moreau-envelope-dual}
+  -d_\beta(\lambda)
+  =\min_{\eta\in\R^m}\left\{
+    \phi_0(\eta)+\frac{1}{2\beta}\|\eta-\lambda\|^2
+  \right\}.
+\end{equation}
+Consequently, \(-d_\beta\) is \(m_d\)-strongly convex and
+\(1/\beta\)-smooth, where
+\[
+  m_d=\frac{m_0}{1+\beta m_0}>0.
+\]
+\end{prooflemma}
+\begin{proof}
+Define the residual value function
+\[
+  \psi(r)=\inf\{F(x)+G(y)+\iota_{\R_+^m}(z):Eu-b=r\}.
+\]
+Direct conjugation gives \(\psi^*=\phi_0\).  Hence
+\[
+  -d_\beta(\lambda)
+  =\left(\psi+\frac{\beta}{2}\|\cdot\|^2\right)^*(\lambda)
+  =\left(\psi^*\mathbin{\square}
+    \frac{1}{2\beta}\|\cdot\|^2\right)(\lambda),
+\]
+which is \eqref{eq:moreau-envelope-dual}. The moduli follow from the standard
+strong-convexity and smoothness bounds for the Moreau envelope of an
+\(m_0\)-strongly convex function \cite{BC2017}.
+\end{proof}
+
+We next establish a global primal error bound for a fixed multiplier. Set
+\[
+  K_\mu=\diag(\mu_FI,\mu_GI,0)+\beta E^\top E,\qquad
+  \mu_p=\lambda_{\min}(K_\mu)>0,
+\]
+\[
+  L_p=\max\{L_F,L_G\}+\beta\|E\|^2.
+\]
+For all \(u,v\),
+\[
+\begin{aligned}
+  \langle\nabla s_\lambda(u)-\nabla s_\lambda(v),u-v\rangle
+  &\geq (u-v)^\top K_\mu(u-v)
+   \geq\mu_p\|u-v\|^2,\\
+  \|\nabla s_\lambda(u)-\nabla s_\lambda(v)\|
+  &\leq L_p\|u-v\|.
+\end{aligned}
+\]
+\begin{prooflemma}[Fixed-multiplier residual error bound]
+Let \(\bar u(\lambda)\) be the unique minimizer of
+\(\mathcal L_\beta(\cdot;\lambda)\), and define
+\[
+  \operatorname{PG}_\lambda(u)
+  :=u-\operatorname{prox}_h\bigl(u-\nabla s_\lambda(u)\bigr).
+\]
+Then, for every \(u\) and \(\lambda\),
+\begin{equation}
+\label{eq:pg-residual-error-bound}
+  \|u-\bar u(\lambda)\|
+  \leq\kappa_p\|\operatorname{PG}_\lambda(u)\|,
+  \qquad
+  \kappa_p=\frac{1+L_p}{\mu_p}.
+\end{equation}
+The constant is independent of \(\lambda\).
+\end{prooflemma}
+\begin{proof}
+Set \(p=\operatorname{prox}_h(u-\nabla s_\lambda(u))\),
+\(r=u-p=\operatorname{PG}_\lambda(u)\), and
+\(d=u-\bar u(\lambda)\).  Proximal optimality and optimality of
+\(\bar u(\lambda)\) give
+\[
+  r-\nabla s_\lambda(u)\in\partial h(p),
+  \qquad
+  -\nabla s_\lambda(\bar u(\lambda))
+  \in\partial h(\bar u(\lambda)).
+\]
+Monotonicity of \(\partial h\), with \(p-\bar u(\lambda)=d-r\), implies
+\[
+  \langle\nabla s_\lambda(u)-\nabla s_\lambda(\bar u(\lambda)),d\rangle
+  \leq \langle r,d\rangle-\|r\|^2
+  +\langle\nabla s_\lambda(u)-\nabla s_\lambda(\bar u(\lambda)),r\rangle.
+\]
+The \(\mu_p\)-strong monotonicity and \(L_p\)-Lipschitz continuity of
+\(\nabla s_\lambda\) therefore yield
+\[
+  \mu_p\|d\|^2\leq(1+L_p)\|d\|\,\|r\|.
+\]
+The bound holds directly when \(d=0\). In the remaining case, divide by
+\(\mu_p\|d\|\) to obtain \eqref{eq:pg-residual-error-bound}.
+\end{proof}
+
+Exact \(x\to y\to z\) block minimization gives
+\[
+  \gamma=\frac12\min\!\left\{
+  \lambda_{\min}(\mu_FI+\beta A^\top A),
+  \lambda_{\min}(\mu_GI+\beta B^\top B),\beta
+  \right\}>0
+\]
+and
+\[
+  \mathcal L_\beta(u^k;\lambda^k)
+  -\mathcal L_\beta(u^{k+1};\lambda^k)
+  \geq\gamma\|u^{k+1}-u^k\|^2.
+\]
+Let
+\[
+  a_x=L_F+\beta\|A^\top A\|,\qquad
+  a_y=L_G+\beta\|B^\top B\|,
+\]
+\[
+  \sigma^2=
+  a_x^2+\beta^2\|B^\top A\|^2+a_y^2+
+  \beta^2\|A\|^2+\beta^2\|B\|^2+(\beta+2)^2.
+\]
+For
+\(\Delta x=x^k-x^{k+1}\), \(\Delta y=y^k-y^{k+1}\), and
+\(\Delta z=z^k-z^{k+1}\), write the three blocks of
+\(\operatorname{PG}_{\lambda^k}(u^k)\) as
+\((\operatorname{PG}_{x,k},\operatorname{PG}_{y,k},
+\operatorname{PG}_{z,k})\).  The block optimality conditions and
+nonexpansiveness of the orthant projection then give
+\[
+\begin{aligned}
+  \|\operatorname{PG}_{x,k}\|&\leq a_x\|\Delta x\|,\\
+  \|\operatorname{PG}_{y,k}\|
+    &\leq\beta\|B^\top A\|\|\Delta x\|+a_y\|\Delta y\|,\\
+  \|\operatorname{PG}_{z,k}\|&\leq\beta\|A\|\|\Delta x\|
+    +\beta\|B\|\|\Delta y\|+(\beta+2)\|\Delta z\|.
+\end{aligned}
+\]
+Consequently,
+\[
+  \|\operatorname{PG}_{\lambda^k}(u^k)\|
+  \leq\sigma\|u^{k+1}-u^k\|.
+\]
+The bounds for \(x,y\) use global Lipschitz continuity of
+\(\nabla F,\nabla G\). The bound for \(z\) follows by comparing the projection
+identities at the current point and at the block minimizer.
+
+The Moreau-envelope lemma above implies
+\[
+  \|\lambda-\lambda^\star\|
+  \leq m_d^{-1}\|\nabla d_\beta(\lambda)\|,
+  \qquad
+  \nabla d_\beta(\lambda)=b-E\bar u(\lambda).
+\]
+
+Define
+\[
+\begin{aligned}
+  \Delta_p^k
+  &=\mathcal L_\beta(u^{k+1};\lambda^k)-d_\beta(\lambda^k),\\
+  \Delta_d^k
+  &=d_\beta(\lambda^\star)-d_\beta(\lambda^k),\\
+  V^k&=\Delta_p^k+\Delta_d^k .
+\end{aligned}
+\]
+The gap calculation of Hong and Luo
+\cite[Theorem~3.1, Lemma~3.1, and (3.16)--(3.17)]{HL2017},
+in the present sign convention, yields
+\[
+  V^k-V^{k-1}
+  \leq
+  -a\|u^{k+1}-u^k\|^2
+  -\tau\|\nabla d_\beta(\lambda^k)\|^2,
+  \qquad
+  a=\gamma-\tau\|E\|^2\kappa_p^2\sigma^2 .
+\]
+Thus \(a>0\) whenever
+\[
+  0<\tau<
+  \frac{\gamma}{\|E\|^2\kappa_p^2\sigma^2}.
+\]
+We now derive the gap bounds on the unbounded orthant.
+Set
+\(\Delta x=x^k-x^{k+1}\),
+\(\Delta y=y^k-y^{k+1}\), and
+\(\Delta z=z^k-z^{k+1}\), and define
+\[
+  H_{\rm GS}
+  =\beta
+  \begin{pmatrix}
+    0&A^\top B&A^\top\\
+    0&0&B^\top\\
+    0&0&0
+  \end{pmatrix},
+  \qquad C_p=\frac{\|H_{\rm GS}\|^2}{2\mu_p}.
+\]
+The three exact block optimality conditions, including the normal-cone
+condition for \(z\), give
+\[
+  w^{k+1}=
+  \begin{pmatrix}
+    -\beta A^\top(B\Delta y+\Delta z)\\
+    -\beta B^\top\Delta z\\
+    0
+  \end{pmatrix}
+  \in\partial_u\mathcal L_\beta(u^{k+1};\lambda^k).
+\]
+Uniform \(\mu_p\)-strong convexity at fixed multiplier therefore yields
+\[
+  \Delta_p^k
+  \leq\frac{\|w^{k+1}\|^2}{2\mu_p}
+  \leq C_p\|u^{k+1}-u^k\|^2.
+\]
+Moreover, \(q_\beta=-d_\beta\) is \(m_d\)-strongly convex and
+\(1/\beta\)-smooth, so one may take
+\[
+  C_d=\frac{1}{2\beta m_d^2},\qquad
+  \Delta_d^k
+  \leq C_d\|\nabla d_\beta(\lambda^k)\|^2.
+\]
+These constants are independent of \(k,\lambda^k\), and the multiplier step size.
+Consequently,
+\[
+  \eta=\min\{a/C_p,\tau/C_d\}>0,\qquad
+  \rho=(1+\eta)^{-1}\in(0,1)
+\]
+imply
+\[
+  V^k-V^{k-1}\leq-\eta V^k,\qquad
+  V^k\leq\rho V^{k-1}.
+\]
+
+Finally, strong convexity and Lipschitz continuity of the fixed-multiplier
+minimizer give
+\[
+\begin{aligned}
+  \|u^{k+1}-\bar u(\lambda^k)\|^2
+  &\leq 2\Delta_p^k/\mu_p,\\
+  \|\lambda^k-\lambda^\star\|^2
+  &\leq 2\Delta_d^k/m_d,\\
+  \|\bar u(\lambda^k)-u^\star\|
+  &\leq(\|E\|/\mu_p)\|\lambda^k-\lambda^\star\|.
+\end{aligned}
+\]
+Hence there is a constant \(C>0\) for which
+\[
+  \|(u^{k+1},\lambda^k)-(u^\star,\lambda^\star)\|
+  \leq C\rho^{k/2}.
+\]
+This proof uses the Hong--Luo gap contraction argument with global error
+bounds derived for the slack-variable problem. Global smoothness, strong
+convexity, and the rank condition give explicit constants that apply on
+the unbounded orthant.
+\end{proof}
+}
+
+\subsection{Backtracking Rule}
+\label{app:adaptive-dual-step-proof}
+{\small
+This appendix proves Corollary~\ref{thm:adaptive-dual-step} and the quadratic
+refinement stated in Section~\ref{sec:relaxation}.
+
+\paragraph{Proof of Corollary~\ref{thm:adaptive-dual-step}.}
+Fix a trial step size \(\tau\) and write
+\[
+  \lambda=\widehat\lambda,\qquad
+  u=u^k,\qquad u^+=\widehat u,\qquad
+  D=\mathcal L_\beta(u;\lambda)-\mathcal L_\beta(u^+;\lambda).
+\]
+Let
+\[
+\begin{aligned}
+  e&=u-\bar u(\lambda),\\
+  v&=\operatorname{PG}_\lambda(u).
+\end{aligned}
+\]
+The global primal error bound in
+Proposition~\ref{prop:general-small-dual-step} directly gives
+\begin{equation}
+\label{eq:adaptive-majorant}
+  \|Ee\|^2
+  \leq\|E\|^2\|e\|^2
+  \leq\|E\|^2\kappa_p^2\|v\|^2
+  =B_E(v).
+\end{equation}
+The block optimality conditions give a formula for the trial decrease.
+After the initial primal sweep, \(z,z^+\in\R_+^m\). Let
+\(\Delta x=x-x^+\), \(\Delta y=y-y^+\), and
+\[
+  q=b-Ax^+-By^++\lambda/\beta,
+  \qquad z^+=[q]_+,
+\]
+and define
+\[
+  D_F(a,c)=F(a)-F(c)-\langle\nabla F(c),a-c\rangle
+\]
+with \(D_G\) defined analogously. The first-order terms cancel in the block
+optimality conditions, giving
+\begin{equation}
+\label{eq:adaptive-block-decrease}
+\begin{aligned}
+  D={}&
+  D_F(x,x^+)+\tfrac\beta2\|A\Delta x\|^2\\
+  &+D_G(y,y^+)+\tfrac\beta2\|B\Delta y\|^2\\
+  &+\tfrac\beta2
+  \bigl(\|z-q\|^2-\|z^+-q\|^2\bigr).
+\end{aligned}
+\end{equation}
+
+Exact block minimization gives uniform \(\gamma,\sigma>0\) such that
+\[
+  D\geq\gamma\|u^+-u\|^2,\qquad
+  \|v\|\leq\sigma\|u^+-u\|.
+\]
+Consequently every
+\[
+  0<\tau\leq
+  \tau_{\mathrm{safe},E}
+  :=\frac{(1-\chi)\gamma}
+  {\|E\|^2\kappa_p^2\sigma^2}
+\]
+satisfies \eqref{eq:adaptive-gate}.  A geometric search starting from
+\(\tau_{\max}\) therefore terminates and accepts
+\[
+  \tau_k\geq
+  \underline\tau_E
+  :=\min\{\tau_{\max},\delta\tau_{\mathrm{safe},E}\}>0.
+\]
+
+For the accepted sequence, set
+\(D_k=\mathcal L_\beta(u^k;\lambda^k)
+-\mathcal L_\beta(u^{k+1};\lambda^k)\).  With
+\(\bar u^k=\argmin_u\mathcal L_\beta(u;\lambda^k)\),
+\(r^k=Eu^k-b\),
+\(\bar r^k=E\bar u^k-b\), and
+\(d_k=d_\beta(\lambda^k)\), direct expansion gives
+\[
+  V^k-V^{k-1}
+  =-D_k+\tau_k\|r^k\|^2-2(d_k-d_{k-1}).
+\]
+Concavity of \(d_\beta\) and
+\(\lambda^{k-1}-\lambda^k=\tau_kr^k\) imply
+\[
+  d_k-d_{k-1}
+  \geq\tau_k\langle\bar r^k,r^k\rangle.
+\]
+Completing the square yields
+\begin{equation}
+\label{eq:adaptive-descent}
+  V^k-V^{k-1}
+  \leq
+  \tau_k\|E(u^k-\bar u^k)\|^2-D_k
+  -\tau_k\|\nabla d_\beta(\lambda^k)\|^2.
+\end{equation}
+Equations \eqref{eq:adaptive-gate} and
+\eqref{eq:adaptive-majorant} imply
+\[
+  V^k-V^{k-1}
+  \leq-\chi D_k-\tau_k\|\nabla d_\beta(\lambda^k)\|^2.
+\]
+The constants \(C_p,C_d>0\) in the proof of
+Proposition~\ref{prop:general-small-dual-step} are independent of the
+accepted step sizes and satisfy
+\[
+  \Delta_p^k\leq(C_p/\gamma)D_k,\qquad
+  \Delta_d^k\leq C_d\|\nabla d_\beta(\lambda^k)\|^2.
+\]
+Using \(\tau_k\geq\underline\tau_E\) gives
+\begin{equation}
+\label{eq:adaptive-contraction}
+  V^k\leq(1+\eta)^{-1}V^{k-1},\qquad
+  \eta=\min\left\{\frac{\chi\gamma}{C_p},
+                  \frac{\underline\tau_E}{C_d}\right\}>0.
+\end{equation}
+This proves contraction for the smooth, strongly convex class.
+
+\paragraph{Weighted bound for quadratic objectives.}
+If \(F,G\) are the strongly convex quadratics stated in the main text, set
+\[
+  K=\diag(Q_1,Q_2,0)+\beta E^\top E,\qquad
+  p=\operatorname{prox}_h(u-\nabla s_\lambda(u))=u-v.
+\]
+Proximal optimality and monotonicity of \(\partial h\) give
+\[
+  e^\top Ke+\|v\|^2\leq e^\top(I+K)v.
+\]
+Cauchy--Schwarz in the \(K\)-metric, together with
+\(K\succeq\beta E^\top E\), yields
+\begin{equation}
+\label{eq:adaptive-k-majorant}
+\begin{aligned}
+  e^\top(I+K)v
+  &\leq
+  \sqrt{e^\top Ke}\,
+  \sqrt{v^\top(K^{-1}+2I+K)v},\\
+  \|Ee\|^2
+  &\leq\frac1\beta e^\top Ke
+  \leq\frac1\beta v^\top(K^{-1}+2I+K)v
+  =B_K(v).
+\end{aligned}
+\end{equation}
+This step uses the quadratic identity
+\(\nabla s_\lambda(u)-\nabla s_\lambda(\bar u)=Ke\).
+
+We evaluate the quadratic form in \(K^{-1}\) using block elimination. For
+\(v=(v_x,v_y,v_z)\),
+\begin{align}
+  v^\top K^{-1}v
+  ={}&(v_x-A^\top v_z)^\top Q_1^{-1}(v_x-A^\top v_z)
+  \notag\\
+  &+(v_y-B^\top v_z)^\top Q_2^{-1}(v_y-B^\top v_z)
+  +\beta^{-1}\|v_z\|^2,                                      \label{eq:adaptive-inverse}\\
+  v^\top Kv
+  ={}&v_x^\top Q_1v_x+v_y^\top Q_2v_y
+  +\beta\|Av_x+Bv_y+v_z\|^2.                                 \label{eq:adaptive-hessian}
+\end{align}
+Thus one solve with each factorized Hessian \(Q_1\) and \(Q_2\) suffices.
+The two Bregman terms in \eqref{eq:adaptive-block-decrease} reduce to
+\(\tfrac12\|\Delta x\|_{Q_1}^2\) and
+\(\tfrac12\|\Delta y\|_{Q_2}^2\).
+
+Set
+\[
+  c_K=\frac1\beta
+  \max_{\xi\in\sigma(K)}(\xi+\xi^{-1}+2).
+\]
+Since \(B_K(v)\leq c_K\|v\|^2\), every
+\[
+  0<\tau\leq
+  \tau_{\mathrm{safe},K}
+  :=\frac{(1-\chi)\gamma}{c_K\sigma^2}
+\]
+satisfies \eqref{eq:adaptive-k-gate}, and geometric backtracking accepts
+\[
+  \tau_k\geq
+  \underline\tau_K
+  :=\min\{\tau_{\max},\delta\tau_{\mathrm{safe},K}\}>0.
+\]
+Replacing \eqref{eq:adaptive-gate}--\eqref{eq:adaptive-majorant} by
+\eqref{eq:adaptive-k-gate}--\eqref{eq:adaptive-k-majorant} in
+\eqref{eq:adaptive-descent} gives the same contraction, with
+\(\underline\tau_K\) in place of \(\underline\tau_E\).
+
+The trial residual \(\widehat v\) and decrease \(\widehat D\) must be
+evaluated at the same trial multiplier. After a rejected step, construct
+the next trial from the same \((u^k,\lambda^{k-1})\). The proof assumes
+exact block solves and exact evaluation of the acceptance test. A
+finite-precision version requires a separate bound on the margin in that
+test.
+}
+
+\subsection{Proof of Theorem~\ref{thm:no-universal-dual-step}}
+\label{app:no-universal-dual-step-proof}
+
+\begin{proof}
+It suffices to take \(\beta=1\).  For a prescribed
+\(0<\vartheta\leq80/119\), set
+\[
+  r=\sqrt{\frac{7\vartheta}{80-7\vartheta}}\in(0,1/4],
+  \qquad
+  u=(1,r,0)^\top,\qquad
+  v=(1,3r/5,4r/5)^\top,
+\]
+and define
+\[
+  P_A=\frac{uu^\top}{1+r^2},\qquad
+  P_B=\frac{vv^\top}{1+r^2}.
+\]
+For \(\alpha\in[0,\sqrt2-1]\), let
+\[
+\begin{aligned}
+  s&=\frac{2\alpha}{1+\alpha^2},\qquad
+  t=\frac{1-\alpha^2}{1+\alpha^2},\\
+  A_\alpha&=tP_A+s(I-P_A),&
+  Q_{1,\alpha}&=s^2P_A+t^2(I-P_A),\\
+  B_\alpha&=tP_B+s(I-P_B),&
+  Q_{2,\alpha}&=s^2P_B+t^2(I-P_B).
+\end{aligned}
+\]
+Then
+\(Q_{1,\alpha}+A_\alpha^\top A_\alpha
+ =Q_{2,\alpha}+B_\alpha^\top B_\alpha=I\).
+For \(\alpha>0\), both Hessians are positive definite and
+\(A_\alpha,B_\alpha\) are
+nonsingular.  Take
+\[
+  x^\star=y^\star=0,\qquad
+  z^\star=(1,0,0)^\top,\qquad
+  \lambda^\star=(0,-1,-1)^\top,
+\]
+and set
+\[
+  b=z^\star,\qquad
+  c_1=A_\alpha^\top\lambda^\star,\qquad
+  c_2=B_\alpha^\top\lambda^\star.
+\]
+For \(\alpha>0\), this gives the unique KKT point, which satisfies strict
+complementarity.
+
+Fix \(D=\diag(1,0,0)\).  The exact Schur recursion in
+Appendix~\ref{app:universal-step-obstruction} proves
+\[
+  \rho(U_D(r,0))>1,
+  \qquad
+  \vartheta=\frac{80r^2}{7(1+r^2)}.
+\]
+At \(\alpha=\sqrt2-1\),
+\[
+  A_\alpha=B_\alpha=I/\sqrt2,\qquad
+  Q_{1,\alpha}=Q_{2,\alpha}=I/2,
+\]
+and the coordinates decouple.  The scalar characteristic polynomials for
+a positive-slack and a zero-slack coordinate are
+\[
+  \frac14(2\zeta-1)^2(\zeta+\vartheta-1),
+  \qquad
+  \frac{\zeta}{4}
+  \bigl[4\zeta^2+(3\vartheta-5)\zeta+1-\vartheta\bigr].
+\]
+Write
+\(p(\zeta)=4\zeta^2+(3\vartheta-5)\zeta+1-\vartheta\).
+The Jury inequalities for this quadratic factor are
+\[
+  4>|1-\vartheta|,\qquad
+  p(1)=2\vartheta>0,\qquad
+  p(-1)=10-4\vartheta>0,
+\]
+so the branch matrix at this endpoint is Schur stable throughout the
+stated interval.
+
+By continuity, some \(\alpha_c\in(0,\sqrt2-1)\) satisfies
+\(\rho(U_D(r,\alpha_c))=1\). At this parameter the Hessians are positive
+definite and \([A\ B]\) has full row rank. An eigenvalue
+\(+1\) would give a direction along which a small perturbation stays in
+the strict projection region and yields a second ADMM fixed point,
+contradicting uniqueness of the KKT point.
+
+The matrix therefore has \(-1\) or a nonreal conjugate pair on the unit
+circle. Use a real eigenvector for \(-1\) or the real invariant plane
+spanned by the real and imaginary parts of a complex eigenvector. For
+a nonzero \(e\) in the chosen eigenspace or plane, \(\{U_D(r,\alpha_c)^ke\}\)
+alternates or rotates and is bounded and nonconvergent. Boundedness lets
+us scale \(e\) so that every iterate satisfies the strict projection signs
+at the KKT point. This gives a bounded nonconvergent orbit of ADMM.
+Because the unit-circle eigenvalue is nonzero,
+the \(z\)-block of \(e\) vanishes in the two coordinates projected to zero.
+Taking \(e\) still smaller preserves positivity of the remaining component
+of the slack variable and gives \(z^0\in\R_+^3\).
+Since \(A_{\alpha_c}\) is nonsingular, set
+\[
+  x^0=A_{\alpha_c}^{-1}(b-B_{\alpha_c}y^0-z^0).
+\]
+Then \(A_{\alpha_c}x^0+B_{\alpha_c}y^0+z^0=b\), so \(x^0\) gives a feasible
+initial point. The next \(x\)-subproblem depends only on the
+\((y,z,\lambda)\) iterates. Each
+subsequent \(x\)-update is affine in those bounded iterates, so the full
+\((x,y,z,\lambda)\) orbit is bounded.
+\end{proof}
+
+\subsection{Spectral Analysis for the Step Size Counterexamples}
+\label{app:universal-step-obstruction}
+
+For \(e=(\delta y,\delta z,\delta\lambda)\),
+\(R_A=A_\alpha A_\alpha^\top\), and
+\(R_B=B_\alpha B_\alpha^\top\), define
+\[
+\begin{aligned}
+  Y_y&=B_\alpha^\top R_AB_\alpha,&
+  Y_z&=-B_\alpha^\top(I-R_A),&
+  Y_\lambda&=B_\alpha^\top(I-R_A),\\
+  C_y&=(I-R_B)R_AB_\alpha,&
+  C_z&=R_A-R_BR_A+R_B,&
+  C_\lambda&=I-R_A-R_B+R_BR_A.
+\end{aligned}
+\]
+For a fixed projection sign pattern \(D\), the error iteration matrix is
+\[
+U_D(r,\alpha)=
+\begin{pmatrix}
+Y_y&Y_z&Y_\lambda\\
+DC_y&DC_z&DC_\lambda\\
+\vartheta(I-D)C_y&\vartheta(I-D)C_z&
+(1-\vartheta)I+\vartheta(I-D)C_\lambda
+\end{pmatrix}.
+\]
+
+\begin{prooflemma}[Real Schur--Cohn reduction]
+Let
+\[
+  p_j(\zeta)=a_0^{(j)}\zeta^{d_j}+a_1^{(j)}\zeta^{d_j-1}
+  +\cdots+a_{d_j}^{(j)}
+\]
+be a real polynomial of degree \(d_j\), and define its reversal by
+\begin{equation}
+\label{eq:schur-reversal}
+  p_j^\sharp(\zeta)
+  :=\zeta^{d_j}p_j(\zeta^{-1}).
+\end{equation}
+At a regular reduction step set
+\begin{equation}
+\label{eq:schur-recursion}
+  p_{j+1}(\zeta)
+  :=\frac{a_0^{(j)}p_j(\zeta)
+  -a_{d_j}^{(j)}p_j^\sharp(\zeta)}{\zeta},
+  \qquad
+  \Delta_j:=\bigl(a_0^{(j)}\bigr)^2
+  -\bigl(a_{d_j}^{(j)}\bigr)^2.
+\end{equation}
+Then \(p_{j+1}\) has degree \(d_j-1\) and leading coefficient
+\(\Delta_j\).  If \(\Delta_j>0\), the regular Schur--Cohn reduction preserves
+the number of zeros in \(\{\lvert\zeta\rvert>1\}\). In particular,
+\(p_j\) is Schur stable if and only if \(p_{j+1}\) is Schur stable
+\cite{SM1992}.
+
+Consequently, for a quartic \(p_0\), the sign pattern
+\(\Delta_0>0\), \(\Delta_1>0\), \(\Delta_2<0\) forces a zero with
+\(\lvert\zeta\rvert>1\).  Indeed, \(p_2\) is quadratic and
+\(\Delta_2<0\) implies
+\(\lvert a_2^{(2)}/a_0^{(2)}\rvert>1\), so the product of the moduli of
+its two zeros exceeds one.  Thus \(p_2\) has an exterior zero, and the first
+two regular reductions transfer that conclusion back to \(p_0\).
+\end{prooflemma}
+
+At \(\alpha=0\), \(D=\diag(1,0,0)\), and
+\(\vartheta=80r^2/[7(1+r^2)]\), remove the four zero roots and the root
+\(1-\vartheta\) from the characteristic polynomial.  Applying
+\eqref{eq:schur-recursion} to the remaining quartic, exact factorization gives
+\[
+  \Delta_0>0,\qquad \Delta_1>0,\qquad \Delta_2<0
+  \qquad(0<r\leq1/4),
+\]
+where, after positive factors are removed, the signs of \(\Delta_1\) and
+\(\Delta_2\) are determined by
+\[
+\begin{aligned}
+  -h_1(r),\qquad
+  h_1(r)&=1205r^8+1977r^6-4643r^4-7385r^2-2450,\\
+  h_2(r),\qquad
+  h_2(r)&=14530r^{10}+57137r^8-131931r^6\\
+  &\hspace{4em}-449323r^4-329735r^2-82950.
+\end{aligned}
+\]
+For \(0<r\le1\),
+\[
+  h_1(r)\le-1461r^4-7385r^2-2450<0,
+\]
+and
+\[
+  h_2(r)\le
+  -60264r^6-449323r^4-329735r^2-82950<0.
+\]
+By the Schur--Cohn lemma, the quartic has a root outside the unit disk,
+so \(U_D(r,0)\) has an eigenvalue there. To regenerate the exact polynomial,
+factorization, and Jury checks at the endpoints, run
+\begin{center}
+\small\ttfamily
+python python/verify\_universal\_step\_obstruction.py\\
+--check
+\end{center}
+from the GitHub certificate repository root.  The underlying exact script is
+\begin{center}
+\small\ttfamily
+python/analyze\_identity\_slack\_universal\_step\_obstruction.py.
+\end{center}
+
+\subsection{Period-66 Verification}
+
+From the GitHub certificate repository
+\begin{center}
+\url{https://github.com/ConanXu-math/identity-slack-admm-cycle-certificate}
+\end{center}
+run
+\begin{center}
+\texttt{python python/verify\_certificate\_pair.py}.
+\end{center}
+Both periodic orbit certificates can be verified with
+\texttt{python python/verify\_all.py}.
+For the period-\(66\) orbit, separate implementations evaluate the four- and
+six-dimensional iterations in rational arithmetic. They check strong
+convexity, uniqueness of the KKT point, the ADMM updates, \(66\)-step
+closure, the \(132\) strict projection inequalities, and the least period.
+
+\subsection{Persistence under Perturbations of the Problem Data}
+
+\begin{corollary}[Persistence under data perturbations]
+\label{cor:robustness}
+Let \(\mathbb S_{++}^2\) denote the cone of real \(2\times2\) symmetric
+positive-definite matrices.  With \(A=B=I_2\), \(\beta=1\), and the update
+order \(x\to y\to z\to\lambda\) fixed, there is an open neighborhood of
+\((Q_1,Q_2,\bar b)\) in
+\(\mathbb S_{++}^2\times\mathbb S_{++}^2\times\R^2\) such that each resulting
+problem has a non-KKT ADMM orbit of least period \(66\) with the same
+projection sign sequence and strict inequalities at every step.
+\end{corollary}
+
+\begin{proof}
+For the fixed projection-sign sequence, \(\mathcal P\) and \(a\) in
+\eqref{eq:period-map} depend analytically on the problem data. The period
+equation remains nonsingular near the given instance, so
+\((I_4-\mathcal P)^{-1}a\) and the \(66\) iterates in block coordinates vary
+continuously. The positive margin in \eqref{eq:strict-margin} preserves the
+strict projection signs under sufficiently small data perturbations, so
+the branch sequence and least period persist.
+\end{proof}
+
+\subsection{Branch Matrices for a Variable Multiplier Step Size}
+\label{app:period66-branch-map}
+
+Set \(\beta=1\),
+\[
+  M=(Q_1+I_2)^{-1},\qquad N=(Q_2+I_2)^{-1},\qquad I=I_2,
+\]
+and use the block variables \(w=(y,z,\lambda)\in\R^6\).
+Substituting the expression for \(x^+\) into the other primal
+updates gives
+\[
+  C_y=(I-N)M,\qquad
+  C_z=N+(I-N)M,\qquad
+  C_\lambda=(I-N)(I-M),\qquad
+  d=C_\lambda\bar b,
+\]
+and
+\[
+  q^+=C_yy+C_zz+C_\lambda\lambda+d.
+\]
+For a projection sign pattern with nonzero inputs,
+\[
+  D=\diag\bigl(\mathbf 1_{\{q_1^+>0\}},
+                \mathbf 1_{\{q_2^+>0\}}\bigr),
+  \qquad z^+=Dq^+,
+\]
+the identity
+\(
+x^++y^++z^+-\bar b=\lambda-q^++z^+
+\)
+yields
+\[
+  \lambda^+=(1-\tau)\lambda+\tau(I-D)q^+.
+\]
+Thus the matrices in \eqref{eq:relaxed-affine-map} are
+\[
+\begin{aligned}
+  T_D^{(0)}&=
+  \begin{pmatrix}
+    NM&-N(I-M)&N(I-M)\\
+    DC_y&DC_z&DC_\lambda\\
+    0&0&I
+  \end{pmatrix},\\[0.4em]
+  T_D^{(1)}&=
+  \begin{pmatrix}
+    0&0&0\\
+    0&0&0\\
+    (I-D)C_y&(I-D)C_z&(I-D)C_\lambda-I
+  \end{pmatrix},
+\end{aligned}
+\]
+and
+\[
+  a_D(\tau)=
+  \begin{pmatrix}
+    N(I-M)\bar b\\ Dd\\ 0
+  \end{pmatrix}
+  +\tau
+  \begin{pmatrix}
+    0\\ 0\\ (I-D)d
+  \end{pmatrix}.
+\]
+Thus \(\tau\) affects only the multiplier block row.
+
+\subsection{Proof of Theorem~\ref{thm:relaxation}}
+\label{app:period66-dual-step-proof}
+
+\begin{proof}
+Set \(T_0:=T_{01}^{(0)}\), \(T_1:=T_{01}^{(1)}\), and
+\(T(\tau)=T_{01}(\tau)=T_0+\tau T_1\).  Define
+\(\Phi_H(\tau)=H-T(\tau)^\top HT(\tau)\).  If
+\(\tau=\eta\tau_-+(1-\eta)\tau_+\), direct expansion gives
+\begin{equation}
+\label{eq:chord-identity}
+  \Phi_H(\tau)-\eta\Phi_H(\tau_-)
+  -(1-\eta)\Phi_H(\tau_+)
+  =\eta(1-\eta)(\tau_+-\tau_-)^2T_1^\top HT_1
+  \succeq0.
+\end{equation}
+At \(\tau=1/2\), let \(H\in\Q^{6\times6}\) solve
+\[
+  H-T_{01}(1/2)^\top HT_{01}(1/2)=I_6.
+\]
+Sylvester's criterion in exact arithmetic gives
+\(H\succ0\), \(\Phi_H(49/100)\succ0\), and
+\(\Phi_H(51/100)\succ0\).  Equation~\eqref{eq:chord-identity} therefore
+gives uniform contraction throughout \([49/100,51/100]\).  Strict
+complementarity places a sufficiently small closed \(H\)-ellipsoid around
+the KKT point entirely inside the \(D_{01}\) projection region, proving the
+first assertion.
+
+For the initial point in Theorem~\ref{thm:main}, we compute a rational
+componentwise enclosure for \(232\) steps over the entire interval
+\(|\tau-1/2|\leq10^{-10}\). The projection signs remain strict, and the
+enclosure at step \(232\) lies in the closed ellipsoid. The first assertion
+then gives convergence.
+
+For the third assertion, exact factorization of the \(D_{01}\)-branch
+characteristic polynomial, followed by a real Schur recursion and a Sturm
+root count, reduces the stability boundary to the unique root in \((0,1)\)
+of \(p_{\rm stab}\) in \eqref{eq:stability-polynomial}. Exact evaluation at
+the endpoints gives the stated bracket. If \(0<\tau<\tau_c\), Schur
+stability gives the unique
+\(H_\tau\succ0\) satisfying
+\[
+  H_\tau-T_{01}(\tau)^\top H_\tau T_{01}(\tau)=I_6.
+\]
+In the induced norm there is a \(\kappa_\tau<1\) such that
+\[
+  \|T_{01}(\tau)e\|_{H_\tau}
+  \leq\kappa_\tau\|e\|_{H_\tau}.
+\]
+Since \(q^\star=(-1,1)\) is in the interior of the strict branch, a
+sufficiently small closed \(H_\tau\)-ellipsoid is invariant under the full
+projected map.  The Banach fixed-point theorem gives local linear
+convergence to the unique KKT point. For \(\tau_c\leq\tau<1\), the branch
+spectral radius is at least one. Local linear attraction at this interior
+fixed point would require a spectral radius strictly below one.
+\end{proof}
+
+\subsection{Verification of Theorem~\ref{thm:relaxation}}
+\label{app:period66-dual-step-certificate}
+
+The certificate for the multiplier step size is verified by
+\begin{center}
+\texttt{python python/certify\_relaxed\_multiplier\_interval\_theory.py}.
+\end{center}
+The program derives the branch matrices from the original updates, checks
+the principal minors at the endpoints and the chord identity, and computes
+the exact \(232\)-step enclosure. It locates the stability boundary using
+Schur recursion and a Sturm count. The boundary polynomial is
+\begin{equation}
+\label{eq:stability-polynomial}
+\begin{aligned}
+p_{\rm stab}(\tau)={}&
+111794210406295556649228900462157733493\,\tau^3\\
+&+23105776975281816108275814441284422085171521\,\tau^2\\
+&-244157339715898821440243649673959463071543521\,\tau\\
+&+208410060660460340386576638889814578828638507.
+\end{aligned}
+\end{equation}
+A Sturm count shows that \(p_{\rm stab}\) has exactly one root in \((0,1)\).
+Evaluation at rational endpoints gives the bracket in Theorem~\ref{thm:relaxation}.
+
+\section{Period-23 Certificate}
+\label{app:k3-period23}
+
+This appendix verifies the \(m=3\) period-\(23\) example in
+Section~\ref{sec:k3-route} (Proposition~\ref{prop:k3-period23}). We give
+the branch maps, the return map, and an invariant ellipsoid of initial
+values for this fixed quadratic program.
+
+\subsection{Block Form of the Branch Maps}
+\label{app:k3-formulation}
+
+After the \(z\)- and multiplier updates, write the iteration variables in
+block form. With \(\beta=1\), set
+\[
+  t=z+\lambda,
+  \qquad
+  v=(y,t)\in\R^6,
+  \qquad
+  S_t=[\,0_{3\times3}\ I_3\,],
+\]
+so that \(t=S_tv\). The projection identity gives \(z=[t]_+\) and
+\(\lambda=[t]_-\). Hence \(v\) determines \((z,\lambda)\) and the next
+ADMM step.
+
+Each strict projection branch is determined by
+\[
+  \sigma(t):=(\operatorname{sgn}t_1,\operatorname{sgn}t_2,
+  \operatorname{sgn}t_3)\in\{-,+\}^3.
+\]
+On a fixed branch the projection is linear. Substituting the
+\(x\)-subproblem solution and the projection identities gives
+\[
+  \Phi_\sigma(v)=R_\sigma v+r_\sigma,
+  \qquad
+  R_\sigma\in\Q^{6\times6},\quad r_\sigma\in\Q^6.
+\]
+
+For quadratic objectives
+\[
+  F(x)=\tfrac12x^\top Q_x x+c_1^\top x,\qquad
+  G(y)=\tfrac12y^\top Q_y y+c_2^\top y,
+\]
+set
+\[
+  K_x=(Q_x+A^\top A)^{-1},\quad
+  K_y=(Q_y+B^\top B)^{-1},
+  \qquad H_x=AK_xA^\top,\quad H_y=BK_yB^\top,
+\]
+\[
+  D_\sigma=\diag\!\bigl(\mathbf 1_{\{\sigma_i=+\}}\bigr),\quad
+  J_\sigma=2D_\sigma-I_3,\quad E_\sigma=I_3-D_\sigma,
+\]
+\[
+  \xi=K_x(A^\top b-c_1),\qquad
+  \eta=K_y(B^\top b-c_2-B^\top A\xi).
+\]
+Direct substitution in the \(x\)-, \(y\)-, and projection--multiplier
+updates gives
+\begin{equation}
+\label{eq:k3-one-step-branch}
+  R_\sigma=
+  \begin{bmatrix}
+    K_yB^\top H_xB
+      &K_yB^\top(H_x-I_3)J_\sigma\\
+    (I_3-H_y)H_xB
+      &E_\sigma+\bigl((I_3-H_y)H_x+H_y\bigr)J_\sigma
+  \end{bmatrix},
+  \qquad
+  r_\sigma=
+  \begin{bmatrix}
+    \eta\\ b-A\xi-B\eta
+  \end{bmatrix}.
+\end{equation}
+If the QP data are rational, then every entry of \(R_\sigma\) and
+\(r_\sigma\) is rational.
+
+\subsection{Exact Data and Certificate}
+\label{app:k3-construction}
+
+For the rational instance \eqref{eq:k3-rational-data} in
+Section~\ref{sec:k3-route}, prescribe the sequence \(\mathcal W_{23}\) in
+\eqref{eq:k3-sign-word}. We first compose its branch maps and then check
+the projection signs along the resulting orbit.
+
+Take \(\omega=\mathcal W_{23}=(\sigma_0,\ldots,\sigma_{22})\).
+Write the composition of its first \(j\) branch maps as
+\[
+  \begin{aligned}
+  \Phi_\omega^{(j)}(v)&=L_jv+d_j,
+  &L_0&=I_6,\quad d_0=0,\\
+  L_{j+1}&=R_{\sigma_j}L_j,
+  &d_{j+1}&=R_{\sigma_j}d_j+r_{\sigma_j}.
+  \end{aligned}
+\]
+The full \(23\)-step return map is therefore
+\begin{equation}
+\label{eq:k3-return-map}
+  \begin{aligned}
+  v^{23(\ell+1)}
+    &=\Phi_{\rm per}\bigl(v^{23\ell}\bigr),\\
+  \Phi_{\rm per}(v)
+    &:=\Phi_\omega^{(23)}(v)
+      =M_{\rm per}v+c_{\rm per},\\
+  M_{\rm per}
+    &:=L_{23}=R_{\sigma_{22}}\cdots R_{\sigma_0},
+  \qquad
+    c_{\rm per}:=d_{23}.
+  \end{aligned}
+\end{equation}
+Exact elimination shows that \(I_6-M_{\rm per}\) is nonsingular. Define
+the initial point and the remaining points of the orbit by
+\[
+  \widehat v^0:=(I_6-M_{\rm per})^{-1}c_{\rm per}\in\Q^6,
+  \qquad
+  \widehat v^j:=L_j\widehat v^0+d_j
+  \quad (j=0,\ldots,22).
+\]
+The full rational initial point is recovered from
+\[
+  \widehat t^0=S_t\widehat v^0,\qquad
+  \widehat z^0=[\widehat t^0]_+,\qquad
+  \widehat\lambda^0=[\widehat t^0]_-,
+\]
+\[
+  \widehat K_x:=
+  (\widehat Q_x+\widehat A^\top\widehat A)^{-1},
+  \qquad
+  \widehat x^0
+  =\widehat K_x\!\left[
+    \widehat A^\top
+    (\widehat b-\widehat B\widehat y^{22}
+     -\widehat z^{22}+\widehat\lambda^{22})
+    -\widehat c_1
+  \right].
+\]
+The certificate stores the numerators and denominators of this rational
+initial point.
+
+\begin{proof}[Proof of Proposition~\ref{prop:k3-period23}]
+For \(\omega=\mathcal W_{23}\), the recursion above gives the exact rational
+return map
+\[
+  (M_{\rm per},c_{\rm per})=(L_{23},d_{23}).
+\]
+Solving the fixed-point equation in rational arithmetic gives
+\(\widehat v^0\). Exact iteration verifies the projection signs, the
+strict margin, and \(\Phi_{\rm per}(\widehat v^0)=\widehat v^0\). The \(23\)
+orbit points are pairwise distinct, so the least period is \(23\).
+
+Positive definiteness of \(\widehat Q_x\) and \(\widehat Q_y\) gives a unique
+optimal pair \((x,y)\). Feasibility determines \(z\), and
+nonsingularity of \(\widehat A\) determines \(\lambda\). The unique KKT
+point is fixed by the single-valued ADMM map and is therefore disjoint
+from the nonconstant period-\(23\) orbit.
+
+For nearby initializations, the matrix \(P\) in
+Appendix~\ref{app:k3-certificate} satisfies
+\[
+  P-M_{\rm per}^\top P M_{\rm per}\succ0.
+\]
+Thus the error contracts in the \(P\)-norm after each block of \(23\) ADMM
+steps, and every eigenvalue of \(M_{\rm per}\) lies inside the unit disk.
+The strict sign margin guarantees that every point in
+\(\mathcal E_{\rm cert}\) continues to use the same \(23\) affine branches.
+The return map sends this ellipsoid into itself, so induction gives the same
+projection pattern and phasewise convergence for all subsequent returns.
+The \(23\) distinct phase limits make the full sequence nonconvergent.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:k3-identity-block-equivalence}]
+Set \(u=\widehat A x\) and \(w=\widehat B y\).  Nonsingularity of
+\(\widehat A\) and \(\widehat B\) makes the change of variables bijective and
+preserves the residual
+\(\widehat A x+\widehat B y+z-\widehat b=u+w+z-\widehat b\).
+The transformed objectives are
+\[
+  \widetilde Q_x=\widehat A^{-\top}\widehat Q_x\widehat A^{-1},\quad
+  \widetilde Q_y=\widehat B^{-\top}\widehat Q_y\widehat B^{-1},\quad
+  \widetilde c_1=\widehat A^{-\top}\widehat c_1,\quad
+  \widetilde c_2=\widehat B^{-\top}\widehat c_2,
+\]
+which remain rational with \(\widetilde Q_x,\widetilde Q_y\succ0\).
+The \(x\)- and \(y\)-subproblems are invertible reparameterizations of the
+\(u\)- and \(w\)-subproblems, while the \(z\)- and multiplier updates are
+unchanged.  Starting from \(u^0=\widehat A x^0\) and \(w^0=\widehat B y^0\),
+the two direct ADMM trajectories correspond step by step.
+\end{proof}
+
+\subsection{Attracting Ellipsoid}
+\label{app:k3-certificate}
+
+Use the composition matrices \(L_j\) from Appendix~\ref{app:k3-construction}
+and the selector \(S_t\) from Appendix~\ref{app:k3-formulation}. Set
+\[
+P=\frac12
+\begin{bmatrix}
+ 2& 0& 0& 0&-1& 1\\
+ 0& 2& 1& 0&-2& 2\\
+ 0& 1& 6& 2&-7& 7\\
+ 0& 0& 2& 3&-3& 3\\
+-1&-2&-7&-3&16&-13\\
+ 1& 2& 7& 3&-13&14
+\end{bmatrix}.
+\]
+Its leading principal minors are
+\[
+  1,\quad 1,\quad \frac{11}{4},\quad \frac{25}{8},\quad
+  \frac{333}{32},\quad \frac{441}{32},
+\]
+so \(P\succ0\).  Exact Sylvester tests also give
+\[
+  P-M_{\rm per}^\top P M_{\rm per}\succ0.
+\]
+For the \(i\)th standard basis vector \(\mathbf e_i\in\R^3\), define
+\[
+  a_{ji}:=\mathbf e_i^\top S_tL_j\in\Q^{1\times6}.
+\]
+Thus \(a_{ji}e\) is the perturbation of the \(i\)th projection input at phase
+\(j\) caused by the initial-state error \(e=v^0-\widehat v^0\).  Define the
+corresponding sign-preserving radius by
+\[
+  \bar r^2:=
+  \min_{\substack{0\leq j<23,\ 1\leq i\leq3\\a_{ji}\neq0}}
+  \frac{(\widehat t_i^j)^2}{a_{ji}P^{-1}a_{ji}^\top}.
+\]
+The exact certificate gives
+\(\bar r^2>29/100000>1/4000\). The minimum occurs at phase \(14\) and
+coordinate \(t_3\). Cauchy--Schwarz in the \(P\)-norm bounds the change in
+each projection input, preserving all \(69\) signs for
+\(e^\top Pe<1/4000\).  Since
+\(P-M_{\rm per}^\top PM_{\rm per}\succ0\), the return map leaves
+\(\mathcal E_{\rm cert}\) invariant. By induction, all later periods follow
+the same branches, and the iterates converge phase by phase to the non-KKT
+orbit.
+
+The ellipsoid in \eqref{eq:k3-certified-ellipsoid} gives an explicit inner
+bound on the attraction region. On the slice \(\Delta y=0\), \(\Delta t_3=0\),
+\[
+  \frac32(\Delta t_1)^2
+  -3\Delta t_1\Delta t_2
+  +8(\Delta t_2)^2<\frac1{4000},
+  \qquad
+  \Delta t_2=0\ \Longrightarrow\
+  |\Delta t_1|<\frac1{\sqrt{6000}}.
+\]
+Every initial value in this interval yields nonconvergent ADMM iterates.
+
+\subsection{Verification of the Period-23 Certificate}
+\label{app:k3-reproduction}
+
+From the root of the GitHub certificate repository, run
+\begin{center}
+\texttt{python python/verify\_period23\_certificate.py}
+\end{center}
+to check positive definiteness, nonsingularity, uniqueness of the KKT point,
+\(23\)-step closure, \(23\) distinct orbit points, and the projection signs
+with margin \(>1/250\). The program also checks separation from the KKT
+point and the exact Lyapunov inequality for the return matrix. The
+repository contains the rational data, the verifier, and the certificate.
+
+\section{AI-Assisted Research Records}
+\label{app:discovery-provenance}
+\label{sec:protocol}
+\label{sec:protocol-detail}
+
+The companion GitHub repository provides certificates, verification
+programs, and records for both constructions.
+\begin{center}
+\small\url{https://github.com/ConanXu-math/identity-slack-admm-cycle-certificate}
+\end{center}
+The records for each construction are in
+\path{provenance/routes/\{codex-period66,kimi-period23\}/}.
+Figure~\ref{fig:research-loop} summarizes construction and verification.
+
+The programs reproduce the algebraic and spectral checks used in the
+proofs. The transcripts record prompts, proposals, and decisions.
+
+The Kimi records contain the original period-\(23\) verification in dyadic
+arithmetic and the Jury stability certificate. Table~\ref{tab:workflow-comparison}
+uses the first exact certificate from each run as its endpoint.
+
+The \texttt{accounting.json} files under \path{provenance/routes/} define
+the usage measures. The Codex active-time estimate subtracts setup and
+restart time from completed-turn intervals. Kimi's active time is the
+duration of the union of its completed-step intervals. Token totals count
+cached input, other input, and output. The Codex record contains four
+top-level rollouts and \(237\) subagent rollouts. The Kimi record contains
+one main session and three recorded subagents. The simplified Kimi example
+and its invariant ellipsoid were constructed after the first exact certificate.
+
+\subsection{Prompt Records}
+\label{app:provenance-prompts}
+\label{app:provenance-init}
+\label{sec:protocol-init}
+
+The archive labels prompts by how their text was obtained.
+\begin{itemize}
+\item \emph{Verbatim historical} prompts reproduce the original text.
+\item \emph{Reconstructed} prompts are based on transcripts or notes.
+\item \emph{Retrospective distilled} prompts summarize a stage after the run.
+\end{itemize}
+The route records and prompt text are under \path{provenance/routes/} in
+the repository.
+
+P-K-01 (\texttt{verbatim\_historical}) gives the initial Kimi goal.
+P-C-01 (\texttt{reconstructed}) gives the Codex brief.
+P-C-02 (\texttt{retrospective\_distilled}) describes varying \(\tau\) with
+the other parameters fixed and specifies the quantifiers for the results.
+
+\subsection{Researcher Guidance}
+\label{app:provenance-interventions}
+\label{sec:protocol-intervention}
+
+The researchers selected the question, prepared the workspace and tools,
+specified the scope of the results, and reviewed the literature. The models
+proposed representations of the iteration, candidate problem data, and
+verification methods. Table~\ref{tab:intervention} records the researchers'
+instructions and Codex's responses, including their joint work on the block
+form. The Kimi records give the starting files and later prompts.
+
+\begin{table}[H]
+\centering
+\caption{Researcher guidance, Codex outputs, and mathematical verification criteria.}
+\label{tab:intervention}
+\small
+\begin{tabular}{
+  >{\raggedright\arraybackslash}p{0.185\textwidth}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\raggedright\arraybackslash}p{0.25\textwidth}
+  >{\raggedright\arraybackslash}p{0.22\textwidth}}
+\toprule
+\textbf{Stage} & \textbf{Human input} & \textbf{AI output} &
+\textbf{Verification criterion}\\
+\midrule
+Problem formulation & Nonnegative slack variable as the third block &
+Proposed convergence arguments and counterexample searches &
+Scope of published results\\
+Block iteration & Derive a representation suitable for exact verification &
+Block variables \(s=(y,q)\), \(q=z+\lambda\) (developed jointly) &
+Equivalence to the original ADMM updates\\
+Candidate screening & Verify the branch sequence of the iterates &
+Spectra of fixed branch matrices and nearly rotational modes &
+The iterates satisfy the prescribed projection signs\\
+Period search & Require exact period closure and strict projection signs &
+Rational data \eqref{eq:short-data}--\eqref{eq:b-data} and branch sequence
+\((00)^2(01)^{64}\) & Exact rational closure and strict signs
+(\(G_1\)--\(G_7\))\\
+Multiplier step size & Vary \(\tau\) with the QP and initial point fixed &
+Branch matrices, candidate step size ranges, and verification methods &
+Exact verification for the stated quantifiers\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification Criteria}
+\label{app:provenance-gates}
+\label{sec:protocol-gates}
+\label{sec:protocol-artifacts}
+
+The counterexample verification consists of the following checks.
+\[
+\begin{aligned}
+  G_1&:\ \text{exact problem data,} &
+  G_2&:\ \text{KKT and subproblem validity,}\\
+  G_3&:\ \text{exact period closure,} &
+  G_4&:\ \text{strict projection signs,}\\
+  G_5&:\ \text{exact evaluation of ADMM updates,} &
+  G_6&:\ \text{minimal-period verification,}\\
+  G_7&:\ \text{quantifier and literature audit.} &&
+\end{aligned}
+\]
+Checks \(G_1\)--\(G_6\) use exact arithmetic where applicable. In \(G_7\),
+the researchers review the quantifiers and the scope of the related
+results. Floating-point iterations and model derivations guide the
+search. Stability claims require the corresponding Lyapunov, Schur,
+Sturm, or interval checks.
+
+\subsection{Verification Commands}
+\label{app:provenance-claims}
+
+Run the verification commands from the root of the GitHub repository.
+\begin{center}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+\textbf{Claim} & \textbf{Verification command}\\
+\midrule
+Theorem~\ref{thm:main} &
+  \texttt{python python/verify\_certificate\_pair.py}\\
+Theorem~\ref{thm:relaxation} &
+  \texttt{python python/certify\_relaxed\_multiplier\_interval\_theory.py}\\
+Theorem~\ref{thm:no-universal-dual-step} &
+  \texttt{python python/verify\_universal\_step\_obstruction.py --check}\\
+Proposition~\ref{prop:k3-period23} &
+  \texttt{python python/verify\_period23\_certificate.py}\\
+Both periodic orbit certificates &
+  \texttt{python python/verify\_all.py}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}

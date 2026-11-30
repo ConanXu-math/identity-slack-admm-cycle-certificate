@@ -1,0 +1,111 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{BC2017}
+Heinz~H. Bauschke and Patrick~L. Combettes, \emph{Convex analysis and monotone
+  operator theory in {Hilbert} spaces}, 2 ed., CMS Books in Mathematics,
+  Springer, Cham, 2017.
+
+\bibitem{B2013}
+Daniel Boley, \emph{Local linear convergence of the alternating direction
+  method of multipliers on quadratic or linear programs}, SIAM Journal on
+  Optimization \textbf{23} (2013), no.~4, 2183--2207.
+
+\bibitem{BPCPE2011}
+Stephen Boyd, Neal Parikh, Eric Chu, Borja Peleato, and Jonathan Eckstein,
+  \emph{Distributed optimization and statistical learning via the alternating
+  direction method of multipliers}, Foundations and Trends in Machine Learning
+  \textbf{3} (2011), no.~1, 1--122.
+
+\bibitem{CHY2017}
+Xingju Cai, Deren Han, and Xiaoming Yuan, \emph{On the convergence of the
+  direct extension of {ADMM} for three-block separable convex minimization
+  models with one strongly convex function}, Computational Optimization and
+  Applications \textbf{66} (2017), no.~1, 39--73.
+
+\bibitem{CHYY2016}
+Caihua Chen, Bingsheng He, Yinyu Ye, and Xiaoming Yuan, \emph{The direct
+  extension of {ADMM} for multi-block convex minimization problems is not
+  necessarily convergent}, Mathematical Programming \textbf{155} (2016),
+  no.~1--2, 57--79.
+
+\bibitem{EB1992}
+Jonathan Eckstein and Dimitri~P. Bertsekas, \emph{On the {Douglas--Rachford}
+  splitting method and the proximal point algorithm for maximal monotone
+  operators}, Mathematical Programming \textbf{55} (1992), no.~1--3, 293--318.
+
+\bibitem{GTSJ2015}
+Euhanna Ghadimi, Andr{\'e} Teixeira, Iman Shames, and Mikael Johansson,
+  \emph{Optimal parameter selection for the alternating direction method of
+  multipliers ({ADMM}): Quadratic problems}, IEEE Transactions on Automatic
+  Control \textbf{60} (2015), no.~3, 644--658.
+
+\bibitem{GDT2023}
+Baptiste Goujaud, Aymeric Dieuleveut, and Adrien Taylor, \emph{Counter-examples
+  in first-order optimization: A constructive approach}, IEEE Control Systems
+  Letters \textbf{7} (2023), 2485--2490.
+
+\bibitem{hebma}
+Bingsheng He, \emph{My {T}alks 19({V})}, \url{http://maths.nju.edu.cn/~hebma/}.
+
+\bibitem{HTY2012}
+Bingsheng He, Min Tao, and Xiaoming Yuan, \emph{Alternating direction method
+  with gaussian back substitution for separable convex programming}, SIAM
+  Journal on Optimization \textbf{22} (2012), no.~2, 313--340.
+
+\bibitem{HXY2023}
+Bingsheng He, Shengjie Xu, and Xiaoming Yuan, \emph{Extensions of {ADMM} for
+  separable convex optimization problems with linear equality or inequality
+  constraints}, Handbook of Numerical Analysis, vol.~24, Elsevier, 2023,
+  pp.~511--557.
+
+\bibitem{HY2018}
+Bingsheng He and Xiaoming Yuan, \emph{A class of {ADMM}-based algorithms for
+  three-block separable convex programming}, Computational Optimization and
+  Applications \textbf{70} (2018), no.~3, 791--826.
+
+\bibitem{HL2017}
+Mingyi Hong and Zhi-Quan Luo, \emph{On the linear convergence of the
+  alternating direction method of multipliers}, Mathematical Programming
+  \textbf{162} (2017), no.~1--2, 165--199.
+
+\bibitem{LGSP2026}
+Thomas Lew, Marcus Greiff, John Subosits, and Brian Plancher, \emph{Solving
+  quadratic programs with slack variables via {ADMM} without increasing the
+  problem size}, European Journal of Control (2026), 101557.
+
+\bibitem{LiLaiAnHuWen2026}
+Chenyi Li, Zhijian Lai, Dong An, Jiang Hu, and Zaiwen Wen, \emph{A human-{AI}
+  collaborative workflow for mathematical discovery: A case study in
+  grover-compatible riemannian optimization}, Journal of Scientific Computing
+  \textbf{109} (2026), 74.
+
+\bibitem{LST2015}
+Min Li, Defeng Sun, and Kim-Chuan Toh, \emph{A convergent 3-block semi-proximal
+  {ADMM} for convex minimization problems with one strongly convex block},
+  Asia-Pacific Journal of Operational Research \textbf{32} (2015), no.~4,
+  1550024.
+
+\bibitem{LFP2017}
+Jingwei Liang, Jalal Fadili, and Gabriel Peyr{\'e}, \emph{Local convergence
+  properties of {Douglas--Rachford} and alternating direction method of
+  multipliers}, Journal of Optimization Theory and Applications \textbf{172}
+  (2017), no.~3, 874--913.
+
+\bibitem{LMZ2018}
+Tianyi Lin, Shiqian Ma, and Shuzhong Zhang, \emph{Global convergence of
+  unmodified 3-block {ADMM} for a class of convex minimization problems},
+  Journal of Scientific Computing \textbf{76} (2018), no.~1, 69--88.
+
+\bibitem{SM1992}
+Petre Stoica and Randolph~L. Moses, \emph{On the unit circle problem: The
+  {Schur--Cohn} procedure revisited}, Signal Processing \textbf{26} (1992),
+  no.~1, 95--118.
+
+\end{thebibliography}
