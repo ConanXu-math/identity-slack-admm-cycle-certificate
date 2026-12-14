@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "Lean 4 Verification of Xu and Wang's Counterexample to the Convergence of Three-Block ADMM with an Identity Third Block"
+type: software
+authors:
+  - family-names: "Goldstick"
+    given-names: "David I."
+    orcid: "https://orcid.org/0009-0000-3722-2887"
+doi: "10.5281/zenodo.24642193"
+repository-code: "https://github.com/innov8ion/three-block-admm-cycle"
+license: Apache-2.0
+version: "1.1.0"
+date-released: "2026-11-29"
+keywords:
+  - "Lean 4"
+  - "formal verification"
+  - "ADMM"
+  - "convex optimization"
+references:
+  - type: article
+    authors:
+      - family-names: "Xu"
+        given-names: "Kenan"
+      - family-names: "Wang"
+        given-names: "Xiangfeng"
+    title: "AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.14396"

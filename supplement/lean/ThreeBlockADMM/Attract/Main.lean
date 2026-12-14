@@ -1,0 +1,318 @@
+module
+
+public import ThreeBlockADMM.Attract.Orbit
+public import ThreeBlockADMM.Periodic
+
+/-!
+# Direct three-block ADMM fails to converge from an open set of starting points
+
+Modified from David I. Goldstick's v1.1.0 to reuse the periodicity argument.
+
+For the quadratic program of `ThreeBlockADMM.Defs` (Xu and Wang, arXiv:2608.14396,
+Proposition 4.1), `Qₓ` and `Qᵧ` are positive definite (`Qx_pos`, `Qy_pos`), the problem has a
+solution that is a fixed point of the sweep (`exists_solution`, `isStep_kkt`), and a sweep is
+determined by the current state (`isStep_unique`). The sequence started at `w0` has minimal period
+`23` (`exists_periodic_isADMMSeq`).
+
+There is an open set `U`, containing states with `z > 0`, such that no ADMM sequence started in `U`
+converges (`exists_open_not_tendsto`). After the first sweep such a sequence stays in an ellipsoid
+around the cycle, where the first coordinate of `z` is at least `1/20` at the start of each period
+and `0` five sweeps later. Every sequence started in `U` converges to the cycle phase by phase
+(`exists_attracting_cycle`). Each return reduces the squared `P`-norm of the error
+by a factor of at most `9/10`.
+-/
+
+@[expose] public section
+
+namespace ThreeBlockADMM.Attract
+
+open Filter Topology
+
+/-! ### Strong convexity and the solution -/
+
+/-- `Qₓ` is positive definite, so `F` is strongly convex. -/
+theorem Qx_pos (x : V) (hx : x ≠ 0) : 0 < dot x (matQx.mulVec x) :=
+  lt_of_le_of_ne (Qx_nonneg x) fun h => hx (Qx_eq_zero h.symm)
+
+/-- `Qᵧ` is positive definite, so `G` is strongly convex. -/
+theorem Qy_pos (y : V) (hy : y ≠ 0) : 0 < dot y (matQy.mulVec y) :=
+  lt_of_le_of_ne (Qy_nonneg y) fun h => hy (Qy_eq_zero h.symm)
+
+/-- The KKT point. -/
+noncomputable def kkt : State := castSt kktQ
+
+/-- The KKT point is a fixed point of the sweep. -/
+theorem isStep_kkt : IsStep kkt kkt := by
+  rw [isStep_iff]
+  unfold kkt
+  rw [stepR_cast, stepQ_kktQ]
+
+/-- The KKT point is feasible. -/
+theorem kkt_feasible : Nonneg kkt.2.2.1 ∧ res kkt.1 kkt.2.1 kkt.2.2.1 = 0 := by
+  refine ⟨by refine ⟨?_, ?_, ?_⟩ <;> norm_num [kkt, castSt, kktQ, toV], ?_⟩
+  simp only [res, kkt, castSt, kktQ, toV, Mat.mulVec, matA, matB, bq, Prod.mk_add_mk,
+    Prod.mk_sub_mk, Prod.mk_eq_zero]
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-- The KKT point solves the problem: every feasible point has an objective value at least as
+large. -/
+theorem kkt_optimal (x y z : V) (hz : Nonneg z) (hres : res x y z = 0) :
+    F kkt.1 + G kkt.2.1 ≤ F x + G y := by
+  obtain ⟨x1, x2, x3⟩ := x
+  obtain ⟨y1, y2, y3⟩ := y
+  obtain ⟨z1, z2, z3⟩ := z
+  obtain ⟨hz1, hz2, hz3⟩ := hz
+  simp only [res, toV, Mat.mulVec, matA, matB, bq, Prod.mk_add_mk, Prod.mk_sub_mk,
+    Prod.mk_eq_zero] at hres
+  obtain ⟨h1, h2, h3⟩ := hres
+  have a := Qx_nonneg ((x1, x2, x3) - kkt.1)
+  have b := Qy_nonneg ((y1, y2, y3) - kkt.2.1)
+  have key : F (x1, x2, x3) + G (y1, y2, y3) - (F kkt.1 + G kkt.2.1) =
+      (dot ((x1, x2, x3) - kkt.1) (matQx.mulVec ((x1, x2, x3) - kkt.1)) +
+        dot ((y1, y2, y3) - kkt.2.1) (matQy.mulVec ((y1, y2, y3) - kkt.2.1))) / 2 -
+        (kkt.2.2.2.1 * z1 + kkt.2.2.2.2.1 * z2) := by
+    have e1 : z1 = -(((5 / 36 : ℚ) : ℝ) * x1 + ((1 / 60 : ℚ) : ℝ) * x2 + ((25 / 97 : ℚ) : ℝ) * x3 +
+        (((4 / 61 : ℚ) : ℝ) * y1 + ((1 / 54 : ℚ) : ℝ) * y2 + ((5 / 83 : ℚ) : ℝ) * y3) -
+        ((-2 / 17 : ℚ) : ℝ)) := by linarith
+    have e2 : z2 = -(((1 / 60 : ℚ) : ℝ) * x1 + ((5 / 77 : ℚ) : ℝ) * x2 + ((5 / 91 : ℚ) : ℝ) * x3 +
+        (((1 / 54 : ℚ) : ℝ) * y1 + ((13 / 92 : ℚ) : ℝ) * y2 + ((23 / 88 : ℚ) : ℝ) * y3) -
+        ((-1 / 14 : ℚ) : ℝ)) := by linarith
+    rw [e1, e2]
+    simp only [F, G, dot, Mat.mulVec, toV, kkt, castSt, kktQ, matQx, matQy, c1q, c2q,
+      Prod.fst_sub, Prod.snd_sub]
+    push_cast
+    ring
+  have l1 : kkt.2.2.2.1 ≤ 0 := by norm_num [kkt, castSt, kktQ, toV]
+  have l2 : kkt.2.2.2.2.1 ≤ 0 := by norm_num [kkt, castSt, kktQ, toV]
+  have m1 := mul_nonneg (neg_nonneg.2 l1) hz1
+  have m2 := mul_nonneg (neg_nonneg.2 l2) hz2
+  linarith
+
+/-- The problem has a solution. -/
+theorem exists_solution : ∃ x y z : V, Nonneg z ∧ res x y z = 0 ∧
+    ∀ x' y' z' : V, Nonneg z' → res x' y' z' = 0 → F x + G y ≤ F x' + G y' :=
+  ⟨kkt.1, kkt.2.1, kkt.2.2.1, kkt_feasible.1, kkt_feasible.2, kkt_optimal⟩
+
+/-! ### Uniqueness of the sweep -/
+
+/-- A sweep is uniquely determined by the current state. -/
+theorem isStep_unique {w w₁ w₂ : State} (h₁ : IsStep w w₁) (h₂ : IsStep w w₂) : w₁ = w₂ := by
+  rw [isStep_iff] at h₁ h₂
+  rw [h₁, h₂]
+
+/-- Every state has a next state. -/
+theorem exists_isStep (w : State) : ∃ w', IsStep w w' := ⟨stepR w, isStep_stepR w⟩
+
+/-! ### The periodic sequence -/
+
+/-- The ADMM sequence started at `w0`. -/
+noncomputable def seq (k : ℕ) : State := castSt (stepQ^[k] w0)
+
+theorem seq_succ (k : ℕ) : seq (k + 1) = stepR (seq k) := by
+  unfold seq
+  rw [Function.iterate_succ_apply', stepR_cast]
+
+/-- `seq` is generated by direct three-block ADMM. -/
+theorem isADMMSeq_seq : IsADMMSeq seq := fun k => (isStep_iff _ _).2 (seq_succ k)
+
+/-- The sequence has period `23`. -/
+theorem seq_periodic (k : ℕ) : seq (k + 23) = seq k := by
+  unfold seq
+  rw [Function.iterate_add_apply, stepQ_iterate_w0]
+
+/-- The `23` states of one period are distinct, so `23` is the minimal period. -/
+theorem seq_injOn : ∀ i < 23, ∀ j < 23, seq i = seq j → i = j := by
+  intro i hi j hj h
+  have h' : stepQ^[i] w0 = stepQ^[j] w0 := castSt_injective h
+  have hi' : i < orbit.length := by simpa only [orbit, List.length_iterate] using hi
+  have hj' : j < orbit.length := by simpa only [orbit, List.length_iterate] using hj
+  have e : orbit[i] = orbit[j] := by
+    simpa only [orbit, List.getElem_iterate] using h'
+  exact (orbit_nodup.getElem_inj_iff).1 e
+
+theorem seq_mul (n : ℕ) : seq (23 * n) = seq 0 := by
+  simpa only [Nat.cast_id, Nat.zero_add, Nat.mul_comm n 23] using
+    Function.Periodic.nat_mul (f := seq) (c := 23) seq_periodic n 0
+
+theorem seq_mul_add_one (n : ℕ) : seq (23 * n + 1) = seq 1 := by
+  simpa only [Nat.cast_id, Nat.add_comm 1, Nat.mul_comm n 23] using
+    Function.Periodic.nat_mul (f := seq) (c := 23) seq_periodic n 1
+
+/-- Consecutive states of the sequence differ. -/
+theorem seq_ne_succ (k : ℕ) : seq k ≠ seq (k + 1) := by
+  intro h
+  exact Nat.zero_ne_one <| seq_injOn 0 (by norm_num) 1 (by norm_num)
+    (ThreeBlockADMM.eq_zero_one_of_eq_succ (by norm_num) seq_succ seq_mul seq_mul_add_one h)
+
+/-- No state of the sequence is a fixed point of the sweep. -/
+theorem not_isStep_seq_self (k : ℕ) : ¬ IsStep (seq k) (seq k) := fun h =>
+  seq_ne_succ k (((isStep_iff _ _).1 h).trans (seq_succ k).symm)
+
+/-- **Xu and Wang (2026), Proposition 4.1 (ii).** There is a sequence generated by direct
+three-block ADMM, from an initial `z ≥ 0`, that is periodic with minimal period `23` and never at a
+fixed point of the sweep. -/
+theorem exists_periodic_isADMMSeq :
+    ∃ w : ℕ → State, IsADMMSeq w ∧ Nonneg (w 0).2.2.1 ∧ (∀ k, w (k + 23) = w k) ∧
+      (∀ i < 23, ∀ j < 23, w i = w j → i = j) ∧ ∀ k, ¬ IsStep (w k) (w k) := by
+  refine ⟨seq, isADMMSeq_seq, ?_, seq_periodic, seq_injOn, not_isStep_seq_self⟩
+  have h : seq 0 = stepR (seq 22) := by
+    rw [← seq_succ, show 22 + 1 = 0 + 23 by norm_num, seq_periodic]
+  rw [h, z_stepR]
+  simp only [Nonneg, pos]
+  exact ⟨le_max_right _ _, le_max_right _ _, le_max_right _ _⟩
+
+/-! ### The open set -/
+
+/-- The states whose first sweep lands in the ellipsoid around the cycle. -/
+def U : Set State := {w | pform (red (stepR w) - toE s0) < (rho : ℝ)}
+
+theorem isOpen_U : IsOpen U :=
+  isOpen_lt (continuous_pform.comp (continuous_red_stepR.sub continuous_const)) continuous_const
+
+theorem castSt_wstar_mem : castSt wstar ∈ U := by
+  show pform (red (stepR (castSt wstar)) - toE s0) < (rho : ℝ)
+  rw [stepR_cast, red_castSt, ← toE_sub, pform_toE]
+  exact_mod_cast wstar_mem
+
+private theorem wstar_pos_real :
+    0 < (castSt wstar).2.2.1.1 ∧ 0 < (castSt wstar).2.2.1.2.1 ∧
+      0 < (castSt wstar).2.2.1.2.2 := by
+  obtain ⟨h1, h2, h3⟩ := wstar_pos
+  refine ⟨?_, ?_, ?_⟩
+  · show (0 : ℝ) < ((wstar.2.2.1.1 : ℚ) : ℝ); exact_mod_cast h1
+  · show (0 : ℝ) < ((wstar.2.2.1.2.1 : ℚ) : ℝ); exact_mod_cast h2
+  · show (0 : ℝ) < ((wstar.2.2.1.2.2 : ℚ) : ℝ); exact_mod_cast h3
+
+theorem word_length : word.length = 23 := by decide
+
+/-- The linear part of the return map of one period. -/
+def retM : Mat6 := linM (chain.getLastD (idS s0))
+
+/-- **The periods of a sequence started in `U`.** Its reduced state at the start of the `n`-th
+period is `s0 + Mⁿ e0`, and `Mⁿ e0` tends to `0` geometrically in the `P`-norm. -/
+theorem red_period {w : ℕ → State} (hstep : ∀ k, w (k + 1) = stepR (w k)) (h0 : w 0 ∈ U) :
+    ∃ e0 : E, pform e0 < (rho : ℝ) ∧ ∀ n, red (w (23 * n + 1)) = toE s0 + (applyM retM)^[n] e0 ∧
+      pform ((applyM retM)^[n] e0) ≤ (9 / 10 : ℝ) ^ n * pform e0 := by
+  obtain ⟨e0, hr1, he⟩ : ∃ e0 : E, red (w 1) = toE s0 + e0 ∧ pform e0 < (rho : ℝ) := by
+    refine ⟨red (w 1) - toE s0, by abel, ?_⟩
+    rw [show w 1 = stepR (w 0) from hstep 0]
+    exact h0
+  refine ⟨e0, he, fun n => ?_⟩
+  have hb := blocks run_check run_const run_contract he.le n
+  rw [word_length] at hb
+  rw [red_seq hstep, hr1]
+  exact hb
+
+/-- **No ADMM sequence started in `U` converges.** -/
+theorem not_tendsto_of_mem_U {w : ℕ → State} (hw : IsADMMSeq w) (h0 : w 0 ∈ U) :
+    ¬ ∃ l : State, Tendsto w atTop (𝓝 l) := by
+  have hstep : ∀ k, w (k + 1) = stepR (w k) := fun k => (isStep_iff _ _).1 (hw k)
+  obtain ⟨e0, he, hper⟩ := red_period hstep h0
+  -- the perturbation at the start of each period stays in the ellipsoid
+  have hle : ∀ n, pform ((applyM retM)^[n] e0) ≤ (rho : ℝ) := by
+    intro n
+    have h1 := (hper n).2
+    have h2 := pform_nonneg e0
+    have h3 : (9 / 10 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    nlinarith
+  -- at the start of each period the first coordinate of `z` is at least `1/20`
+  have hz0 : ∀ n, (1 / 20 : ℝ) ≤ (w (23 * n + 1)).2.2.1.1 := by
+    intro n
+    have ht := margin_ge phase0_margin (hle n)
+    rw [hstep, z_stepR, ← hstep, (hper n).1, ← evalS_idS]
+    have : ((1 / 20 : ℚ) : ℝ) = 1 / 20 := by norm_num
+    rw [this] at ht
+    exact le_trans ht (le_max_left _ _)
+  -- and five sweeps later it is `0`
+  have hz5 : ∀ n, (w (23 * n + 5 + 1)).2.2.1.1 = 0 := by
+    intro n
+    have hred5 : red (w (23 * n + 5 + 1)) =
+        evalS ((applyM retM)^[n] e0) ((chain.take 5).getLastD (idS s0)) := by
+      rw [red_seq_add hstep, (hper n).1, ← evalS_idS]
+      have h5 : (word.take 5).length = 5 := by decide
+      have := chain_sound (word.take 5) _ (chain.take 5) run_check5 _ (hle n)
+      rw [h5] at this
+      exact this
+    have ht := margin_sound phase5_margin (hle n)
+    simp only [Bool.false_eq_true, ite_false] at ht
+    rw [hstep, z_stepR, ← hstep, hred5]
+    exact max_eq_right ht.le
+  rintro ⟨l, hl⟩
+  have hc : Continuous fun s : State => s.2.2.1.1 := by fun_prop
+  have hm1 : Tendsto (fun n : ℕ => 23 * n + 1) atTop atTop :=
+    tendsto_atTop_mono (fun n => by show n ≤ 23 * n + 1; omega) tendsto_id
+  have hm6 : Tendsto (fun n : ℕ => 23 * n + 5 + 1) atTop atTop :=
+    tendsto_atTop_mono (fun n => by show n ≤ 23 * n + 5 + 1; omega) tendsto_id
+  have t1 : Tendsto (fun n : ℕ => (w (23 * n + 1)).2.2.1.1) atTop (𝓝 l.2.2.1.1) :=
+    (hc.tendsto l).comp (hl.comp hm1)
+  have t6 : Tendsto (fun n : ℕ => (w (23 * n + 5 + 1)).2.2.1.1) atTop (𝓝 l.2.2.1.1) :=
+    (hc.tendsto l).comp (hl.comp hm6)
+  have a : (1 / 20 : ℝ) ≤ l.2.2.1.1 := ge_of_tendsto' t1 hz0
+  simp only [hz5] at t6
+  have b : l.2.2.1.1 = 0 := tendsto_nhds_unique t6 tendsto_const_nhds
+  rw [b] at a
+  norm_num at a
+
+/-- **Every ADMM sequence started in `U` converges to the cycle, phase by phase.** -/
+theorem tendsto_of_mem_U {w : ℕ → State} (hw : IsADMMSeq w) (h0 : w 0 ∈ U) (j : ℕ) :
+    Tendsto (fun n : ℕ => w (23 * n + j + 2)) atTop (𝓝 (seq (j + 1))) := by
+  have hstep : ∀ k, w (k + 1) = stepR (w k) := fun k => (isStep_iff _ _).1 (hw k)
+  obtain ⟨e0, he, hper⟩ := red_period hstep h0
+  -- the perturbation tends to `0`
+  have hp : Tendsto (fun n => pform ((applyM retM)^[n] e0)) atTop (𝓝 0) := by
+    refine squeeze_zero (fun n => pform_nonneg _) (fun n => (hper n).2) ?_
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 9 / 10)
+      (by norm_num)).mul_const (pform e0)
+  have hred : Tendsto (fun n : ℕ => red (w (23 * n + 1))) atTop (𝓝 (toE s0)) := by
+    have := (tendsto_const_nhds (x := toE s0)).add (tendsto_zero_of_pform hp)
+    rw [add_zero] at this
+    simpa only [(hper _).1] using this
+  -- the centre of the ellipsoid is the reduced state of the cycle
+  have hs0 : red (seq 0) = toE s0 := red_castSt w0
+  have hseq0 : seq 0 = stepR (seq 22) := by
+    rw [← seq_succ, show 22 + 1 = 0 + 23 by norm_num, seq_periodic]
+  induction j with
+  | zero =>
+    have h1 : seq (0 + 1) = sweepRed (toE s0) := by
+      rw [seq_succ, hseq0, stepR_stepR, ← hseq0, hs0]
+    have h2 : ∀ n : ℕ, w (23 * n + 0 + 2) = sweepRed (red (w (23 * n + 1))) := by
+      intro n
+      rw [show 23 * n + 0 + 2 = 23 * n + 1 + 1 by ring, hstep (23 * n + 1), hstep (23 * n),
+        stepR_stepR]
+    rw [h1]
+    simp only [h2]
+    exact (continuous_sweepRed.tendsto _).comp hred
+  | succ j ih =>
+    have h2 : ∀ n : ℕ, w (23 * n + (j + 1) + 2) = stepR (w (23 * n + j + 2)) := by
+      intro n
+      rw [← hstep]
+      ring_nf
+    rw [seq_succ]
+    simp only [h2]
+    exact (continuous_stepR.tendsto _).comp ih
+
+/-- **Direct three-block ADMM with an identity third block fails to converge from an open set of
+starting points.** There is an open set of states, containing states with `z > 0`, such that no
+ADMM sequence started in it converges. -/
+theorem exists_open_not_tendsto :
+    ∃ U : Set State, IsOpen U ∧ (∃ w ∈ U, 0 < w.2.2.1.1 ∧ 0 < w.2.2.1.2.1 ∧ 0 < w.2.2.1.2.2) ∧
+      ∀ w : ℕ → State, IsADMMSeq w → w 0 ∈ U → ¬ ∃ l : State, Tendsto w atTop (𝓝 l) := by
+  refine ⟨U, isOpen_U, ⟨castSt wstar, castSt_wstar_mem, wstar_pos_real⟩, fun w hw h0 =>
+    not_tendsto_of_mem_U hw h0⟩
+
+/-- **Xu and Wang (2026), Proposition 4.1 (iii): a locally attracting cycle of period `23`.**
+There are an open set `U` of states, containing states with `z > 0`, and an ADMM sequence `p` of
+minimal period `23`, such that every ADMM sequence started in `U` converges to `p` phase by phase:
+its states at the times `23 n + j + 2` tend to `p (j + 1)`. -/
+theorem exists_attracting_cycle :
+    ∃ (U : Set State) (p : ℕ → State), IsOpen U ∧
+      (∃ w ∈ U, 0 < w.2.2.1.1 ∧ 0 < w.2.2.1.2.1 ∧ 0 < w.2.2.1.2.2) ∧
+      IsADMMSeq p ∧ (∀ k, p (k + 23) = p k) ∧ (∀ i < 23, ∀ j < 23, p i = p j → i = j) ∧
+      ∀ w : ℕ → State, IsADMMSeq w → w 0 ∈ U →
+        ∀ j : ℕ, Tendsto (fun n : ℕ => w (23 * n + j + 2)) atTop (𝓝 (p (j + 1))) := by
+  refine ⟨U, seq, isOpen_U, ⟨castSt wstar, castSt_wstar_mem, wstar_pos_real⟩, isADMMSeq_seq,
+    seq_periodic, seq_injOn, fun w hw h0 j => tendsto_of_mem_U hw h0 j⟩
+
+end ThreeBlockADMM.Attract
+
+end

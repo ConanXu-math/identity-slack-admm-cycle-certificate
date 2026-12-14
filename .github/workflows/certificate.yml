@@ -9,9 +9,40 @@ permissions:
   contents: read
 
 jobs:
+  lean:
+    name: Lean 4.36.0 / rotation and periodic examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build both proof targets with the pinned Mathlib
+        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: supplement/lean
+          build: "true"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+      - name: Check the axiom reports
+        working-directory: supplement/lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in Audit JournalAudit; do
+            lake env lean "$target.lean" | tee "$target.log"
+            grep -q "depends on axioms:" "$target.log"
+            if grep "depends on axioms:" "$target.log" | grep -vF "[propext, Classical.choice, Quot.sound]"; then
+              exit 1
+            fi
+          done
+          grep -Fq "'Slack42.Audit.direct_ADMM' depends on axioms:" Audit.log
+
   verify:
     name: Python 3.13.5 / SymPy 1.13.3 / NumPy 2.1.3
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -54,6 +85,12 @@ jobs:
 
       - name: Regenerate the universal-step obstruction certificate
         run: python python/verify_universal_step_obstruction.py --check
+
+      - name: Verify the single-branch rotation and the standard-step example
+        run: |
+          python supplement/verify_rotation.py
+          python supplement/verify_rotation.py --step 1/100
+          python supplement/verify_rotation.py --step 3
 
       - name: Require byte-for-byte stable certificate artifacts
         run: git diff --exit-code -- certificates/

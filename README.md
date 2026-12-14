@@ -12,6 +12,15 @@ Constraint Block](https://arxiv.org/abs/2608.14396).”** It provides exact, rep
 fixed convex quadratic programs on which the unmodified direct three-block
 ADMM has a bounded non-KKT periodic sequence, despite a unique KKT point.
 
+## Journal supplement
+
+[Theorem 4.2, Lean proofs and exact examples](supplement/README.md)
+give a counterexample for **every prescribed positive multiplier step**.
+The two Hessians may depend on the step. The active set stays fixed and
+the primal residual has constant positive norm after each sweep.
+The [Lean project](supplement/lean/) also includes proofs for the two
+periodic examples, with credit to the upstream formalization.
+
 ## Start here
 
 | If you want to... | Start with |

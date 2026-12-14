@@ -1,0 +1,39 @@
+# Adapted from D. I. Goldstick v1.1.0. Build both audits without the challenge template.
+name = "threeblockadmm"
+defaultTargets = ["Audit", "JournalAudit"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "RotationSpec"
+[[lean_lib]]
+name = "RotationProof"
+[[lean_lib]]
+name = "Interpolation"
+[[lean_lib]]
+name = "Witness"
+[[lean_lib]]
+name = "Complete"
+[[lean_lib]]
+name = "Model"
+[[lean_lib]]
+name = "KKT"
+[[lean_lib]]
+name = "Dynamics"
+[[lean_lib]]
+name = "Hessian"
+[[lean_lib]]
+name = "Audit"
+
+[[lean_lib]]
+name = "ThreeBlockADMM"
+[[lean_lib]]
+name = "Solution"
+[[lean_lib]]
+name = "JournalAudit"
