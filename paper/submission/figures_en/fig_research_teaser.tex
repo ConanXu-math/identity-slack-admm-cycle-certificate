@@ -4,17 +4,15 @@
 \usepackage{amsmath,amssymb}
 \usepackage[scaled=.96]{helvet}
 \usetikzlibrary{arrows.meta,plotmarks,calc}
-\definecolor{ink}{HTML}{14284A}
-\definecolor{orbit}{HTML}{3548BD}
-\definecolor{lagoon}{HTML}{007D80}
-\definecolor{aqua}{HTML}{1BB4AD}
-\definecolor{chord}{HTML}{D84A16}
-\definecolor{amber}{HTML}{FFB84F}
-\definecolor{muted}{HTML}{435871}
-\definecolor{rulegray}{HTML}{C8D6E1}
-\definecolor{ice}{HTML}{EDF6FF}
+% 与正文图 2 共用墨蓝、深青和赭橙。方块与弦上的刻痕供灰度印刷辨认。
+\definecolor{ink}{HTML}{193446}
+\definecolor{orbit}{HTML}{244D6A}
+\definecolor{lagoon}{HTML}{006B70}
+\definecolor{chord}{HTML}{AC461B}
+\definecolor{muted}{HTML}{485C67}
+\definecolor{rulegray}{HTML}{BFCFD3}
 \newcommand{\panel}[3]{%
-  \node[font=\sffamily\bfseries\large,orbit] at (#1) {#2};
+  \node[font=\sffamily\bfseries\large,ink] at (#1) {#2};
   \node[anchor=west,font=\sffamily\bfseries\fontsize{10.95}{13}\selectfont]
     at ([xshift=12pt]#1) {#3};}
 
@@ -25,7 +23,7 @@
     detail/.style={font=\sffamily\footnotesize,text=muted},
     cycle line/.style={line width=.77pt},
     switch/.style={only marks,mark=square*,mark size=1.95pt,
-        mark options={draw=white,fill=chord,line width=.53pt}},
+        mark options={draw=white,fill=chord,line width=.67pt}},
     direction/.style={-{Stealth[length=5pt,width=4pt]},line width=1.15pt}
 ]
 \path[use as bounding box] (0,0) rectangle (466,272);
@@ -36,7 +34,7 @@
 % certificates/orbit_66.json 的 phases[k].q_equals_z_plus_lambda。
 \begin{scope}[shift={(39,211)},x=31pt,y=31pt]
   \begin{scope}[shift={(1,-1)}]
-    \draw[cycle line,orbit,fill=orbit!6] plot[mark=*,mark size=1.03pt,
+    \draw[cycle line,orbit,fill=orbit!3] plot[mark=*,mark size=1.03pt,
       mark options={fill=orbit,draw=white,line width=.25pt}] coordinates {
       (-1.15177,-0.00862) (-1.06168,-0.00536) (-0.97119,0.00371) (-0.88070,0.01648)
       (-0.79130,0.03819) (-0.70379,0.06866) (-0.61897,0.10759) (-0.53760,0.15464)
@@ -63,7 +61,7 @@
 % period23_instance.json 的矩阵执行 23 次有理数更新，取 q=z+lambda。
 \begin{scope}[shift={(127,211)},x=20pt,y=20pt]
   \begin{scope}[shift={(1.14,1.14)}]
-    \draw[cycle line,lagoon,fill=lagoon!6] plot[mark=*,mark size=1.48pt,
+    \draw[cycle line,lagoon,fill=lagoon!3] plot[mark=*,mark size=1.48pt,
       mark options={fill=lagoon,draw=white,line width=.34pt}] coordinates {
       (0.08246,-2.25309) (0.33795,-1.83711) (0.27022,-1.35108) (0.18184,-0.83589)
       (0.07555,-0.33118) (-0.04691,0.12741) (-0.21414,0.39927) (-0.46923,0.35499)
@@ -102,7 +100,8 @@
   }
   \node[rotate=90] at (-7.6,.52) {\(d_k/d_0\)};
   \node at (43.2,0) {\(k\)};
-  \draw[orbit,line width=.92pt] plot[mark=*,mark size=.64pt,samples at={0,...,40}] (\x,1);
+  \draw[orbit,line width=.8pt] plot[mark=*,mark size=.88pt,
+    mark options={draw=orbit,fill=white,line width=.6pt},samples at={0,...,40}] (\x,1);
   \draw[lagoon,line width=1pt] plot[mark=*,mark size=.82pt] coordinates {
     (0,1.000000) (1,0.614887) (2,0.746359) (3,0.560938) (4,0.532415)
     (5,0.511909) (6,0.368675) (7,0.442302) (8,0.270857) (9,0.356252)
@@ -128,15 +127,14 @@
   \coordinate (U) at (\stepangle:68pt);
   \coordinate (V) at (0:68pt);
   \coordinate (W) at (-\stepangle:68pt);
-  \shade[inner color=white,outer color=ice] (K) circle (68pt);
   % 内圈对应相同的 Hessian 与不同的初始半径。箭头仅指示旋转方向。
   \foreach \rad/\tip/\mix in {18/-52/0,25/-75/14,32/-98/29,39/-121/44,
                                 46/-144/61,53/-167/78,60/-190/95}{
-    \colorlet{ring}{orbit!\mix!aqua}
-    \draw[ring!42,line width=.57pt] (K) circle (\rad pt);
+    \colorlet{ring}{orbit!\mix!lagoon}
+    \draw[ring!38,line width=.57pt] (K) circle (\rad pt);
     \foreach \arm in {0,180}{
       \foreach \i in {0,...,39}{
-        \pgfmathtruncatemacro{\strength}{16+2*\i}
+        \pgfmathtruncatemacro{\strength}{38+1.5*\i}
         \draw[ring!\strength,line width={.56pt+.037pt*\i}]
           ({\tip+\arm+129-3*\i}:\rad pt) arc[start angle={\tip+\arm+129-3*\i},
           delta angle=-3.18,radius=\rad pt];
@@ -145,9 +143,9 @@
         ({\tip+\arm+10}:\rad pt) arc[start angle={\tip+\arm+10},delta angle=-10,radius=\rad pt];
     }
   }
-  \draw[orbit,line width=.58pt] (K) circle (68pt);
+  \draw[lagoon,line width=.58pt] (K) circle (68pt);
   \foreach \j in {0,...,62}{
-    \fill[orbit] ({(31-\j)*\stepangle}:68pt) circle (1.23pt);
+    \fill[lagoon] ({(31-\j)*\stepangle}:68pt) circle (1.23pt);
   }
   \fill[white] (K) circle (15pt);
   \node[font=\normalsize] at (0,4) {\(\lambda^\star\)};
@@ -159,16 +157,14 @@
   \coordinate (A) at (50:79pt);
   \coordinate (B) at (0:79pt);
   \coordinate (C) at (-50:79pt);
-  \shade[left color=amber!24,right color=amber!4] (U) -- (A) -- (O) -- (C) -- (W) -- cycle;
-  \draw[chord!60,line width=.52pt,dash pattern=on 1.6pt off 1.45pt]
+  \draw[muted!65,line width=.52pt,dash pattern=on 1.6pt off 1.45pt]
     (U) -- (A) (W) -- (C);
   \draw[chord,line width=1.15pt] (U) -- (V) -- (W);
   \foreach \P in {U,V,W}{\filldraw[fill=chord,draw=white,line width=.65pt] (\P) circle (2.35pt);}
-  \fill[amber!17] (O) -- (A) arc (50:0:79pt) -- cycle;
-  \fill[chord!11] (O) -- (B) arc (0:-50:79pt) -- cycle;
-  \draw[orbit,line width=1pt] (A) arc (50:-50:79pt);
-  \draw[orbit,direction] (31:79pt) arc (31:23:79pt);
-  \draw[orbit,direction] (-19:79pt) arc (-19:-27:79pt);
+  \fill[chord!7] (O) -- (A) arc (50:-50:79pt) -- cycle;
+  \draw[lagoon,line width=1pt] (A) arc (50:-50:79pt);
+  \draw[lagoon,direction] (31:79pt) arc (31:23:79pt);
+  \draw[lagoon,direction] (-19:79pt) arc (-19:-27:79pt);
   \foreach \P in {A,B,C}{\draw[muted,line width=.57pt] (O) -- (\P);}
   \foreach \ang in {25,-25}{
     \draw[ink,line width=.6pt,-{Stealth[length=3.8pt,width=3.2pt]}]
@@ -194,8 +190,8 @@
   {\(\displaystyle\|\lambda^{k+1}-\lambda^k\|=\tau\|r^{k+1}\|
       =\textcolor{chord}{\boldsymbol{\delta>0}}\)};
 
-\fill[ink,rounded corners=2pt] (0,0) rectangle (466,30);
-\node[font=\sffamily\bfseries\fontsize{10.95}{13}\selectfont,white] at (233,15)
-  {For every \(\textcolor{amber}{\boldsymbol{\vartheta>0}}\), direct three-block ADMM can fail to converge on a single branch.};
+\draw[ink!55,line width=.55pt] (0,30) -- (466,30);
+\node[font=\sffamily\bfseries\fontsize{10.95}{13}\selectfont,ink] at (233,13)
+  {For every \(\textcolor{chord}{\boldsymbol{\vartheta>0}}\), direct three-block ADMM can fail to converge on a single branch.};
 \end{tikzpicture}
 \end{document}
