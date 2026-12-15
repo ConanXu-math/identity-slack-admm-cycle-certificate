@@ -9,7 +9,7 @@
 
 \bibitem{BC2017}
 Heinz~H. Bauschke and Patrick~L. Combettes, \emph{Convex analysis and monotone
-  operator theory in {Hilbert} spaces}, 2 ed., CMS Books in Mathematics,
+  operator theory in {Hilbert} spaces}, 2nd ed., CMS Books in Mathematics,
   Springer, Cham, 2017.
 
 \bibitem{B2013}
@@ -29,6 +29,11 @@ Xingju Cai, Deren Han, and Xiaoming Yuan, \emph{On the convergence of the
   models with one strongly convex function}, Computational Optimization and
   Applications \textbf{66} (2017), no.~1, 39--73.
 
+\bibitem{Chen2019}
+Caihua Chen, \emph{Some notes on the divergence example for multi-block
+  alternating direction method of multipliers}, Operations Research
+  Transactions \textbf{23} (2019), no.~3, 135--140.
+
 \bibitem{CHYY2016}
 Caihua Chen, Bingsheng He, Yinyu Ye, and Xiaoming Yuan, \emph{The direct
   extension of {ADMM} for multi-block convex minimization problems is not
@@ -46,6 +51,15 @@ Euhanna Ghadimi, Andr{\'e} Teixeira, Iman Shames, and Mikael Johansson,
   multipliers ({ADMM}): Quadratic problems}, IEEE Transactions on Automatic
   Control \textbf{60} (2015), no.~3, 644--658.
 
+\bibitem{Goldstick2026}
+David~I. Goldstick, \emph{{Lean} 4 verification of {Xu} and {Wang}'s
+  counterexample to the convergence of three-block {ADMM} with an identity
+  third block}, Version 1.1.0,
+  \href{https://github.com/innov8ion/three-block-admm-cycle/releases/tag/v1.1.0}{software
+  release}, DOI
+  \href{https://doi.org/10.5281/zenodo.24658161}{\texttt{10.5281/zenodo.24658161}},
+  2026.
+
 \bibitem{GDT2023}
 Baptiste Goujaud, Aymeric Dieuleveut, and Adrien Taylor, \emph{Counter-examples
   in first-order optimization: A constructive approach}, IEEE Control Systems
@@ -56,7 +70,7 @@ Bingsheng He, \emph{My {T}alks 19({V})}, \url{http://maths.nju.edu.cn/~hebma/}.
 
 \bibitem{HTY2012}
 Bingsheng He, Min Tao, and Xiaoming Yuan, \emph{Alternating direction method
-  with gaussian back substitution for separable convex programming}, SIAM
+  with {Gaussian} back substitution for separable convex programming}, SIAM
   Journal on Optimization \textbf{22} (2012), no.~2, 313--340.
 
 \bibitem{HXY2023}
@@ -75,6 +89,11 @@ Mingyi Hong and Zhi-Quan Luo, \emph{On the linear convergence of the
   alternating direction method of multipliers}, Mathematical Programming
   \textbf{162} (2017), no.~1--2, 165--199.
 
+\bibitem{KCG2019}
+Behnam Khaki, Chicheng Chu, and Rajit Gadh, \emph{Hierarchical distributed
+  framework for {EV} charging scheduling using exchange problem}, Applied
+  Energy \textbf{241} (2019), 461--471.
+
 \bibitem{LGSP2026}
 Thomas Lew, Marcus Greiff, John Subosits, and Brian Plancher, \emph{Solving
   quadratic programs with slack variables via {ADMM} without increasing the
@@ -83,8 +102,8 @@ Thomas Lew, Marcus Greiff, John Subosits, and Brian Plancher, \emph{Solving
 \bibitem{LiLaiAnHuWen2026}
 Chenyi Li, Zhijian Lai, Dong An, Jiang Hu, and Zaiwen Wen, \emph{A human-{AI}
   collaborative workflow for mathematical discovery: A case study in
-  grover-compatible riemannian optimization}, Journal of Scientific Computing
-  \textbf{109} (2026), 74.
+  {Grover-Compatible} {Riemannian} optimization}, Journal of Scientific
+  Computing \textbf{109} (2026), 74.
 
 \bibitem{LST2015}
 Min Li, Defeng Sun, and Kim-Chuan Toh, \emph{A convergent 3-block semi-proximal
@@ -98,14 +117,30 @@ Jingwei Liang, Jalal Fadili, and Gabriel Peyr{\'e}, \emph{Local convergence
   multipliers}, Journal of Optimization Theory and Applications \textbf{172}
   (2017), no.~3, 874--913.
 
+\bibitem{LMZ2015}
+Tianyi Lin, Shiqian Ma, and Shuzhong Zhang, \emph{On the global linear
+  convergence of the {ADMM} with multiblock variables}, SIAM Journal on
+  Optimization \textbf{25} (2015), no.~3, 1478--1497.
+
 \bibitem{LMZ2018}
-Tianyi Lin, Shiqian Ma, and Shuzhong Zhang, \emph{Global convergence of
-  unmodified 3-block {ADMM} for a class of convex minimization problems},
-  Journal of Scientific Computing \textbf{76} (2018), no.~1, 69--88.
+\bysame, \emph{Global convergence of unmodified 3-block {ADMM} for a class of
+  convex minimization problems}, Journal of Scientific Computing \textbf{76}
+  (2018), no.~1, 69--88.
+
+\bibitem{LDW2026}
+Benqi Liu, Qiming Dai, and Zaiwen Wen, \emph{The multiplier step size in
+  classical two-block {ADMM}: convergence and counterexamples},
+  \href{https://arxiv.org/abs/2611.09169}{arXiv:2611.09169}, 2026.
 
 \bibitem{SM1992}
 Petre Stoica and Randolph~L. Moses, \emph{On the unit circle problem: The
   {Schur--Cohn} procedure revisited}, Signal Processing \textbf{26} (1992),
   no.~1, 95--118.
+
+\bibitem{XW2026}
+Kenan Xu and Xiangfeng Wang, \emph{{AI}-assisted discovery and construction of
+  a counterexample to the convergence of three-block {ADMM} with the identity
+  matrix as its third constraint block},
+  \href{https://arxiv.org/abs/2608.14396v1}{arXiv:2608.14396v1}, 2026.
 
 \end{thebibliography}

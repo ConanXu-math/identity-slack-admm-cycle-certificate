@@ -1,0 +1,66 @@
+% 从式 \eqref{eq:rotation-standard} 的旋转角和半径直接计算每个点。
+\begin{figure}[!htbp]
+\centering
+\begingroup
+\definecolor{orbitteal}{HTML}{006B70}
+\definecolor{resrust}{HTML}{AC461B}
+\definecolor{inkblue}{HTML}{193446}
+\definecolor{gridgray}{HTML}{DDE6E8}
+\edef\angledeg{\fpeval{360*atan(1/20)/pi}}
+\edef\returngap{\fpeval{.14*abs(sin(63*atan(1/20)))}}
+\pgfplotsset{rotation axis/.style={
+  scale only axis, height=128pt, axis lines=box, tick align=outside,
+  axis line style={inkblue!65,line width=0.42pt}, major tick length=2pt,
+  tick style={inkblue!75}, tick label style={font=\footnotesize,color=inkblue},
+  label style={font=\small,color=inkblue},
+  title style={font=\small\bfseries,color=inkblue,yshift=1.5pt},
+  ticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3},
+  scaled ticks=false, grid=major, grid style={gridgray,line width=0.28pt},
+  clip=false
+}}
+\begin{tikzpicture}
+\begin{axis}[rotation axis,name=phaseplot,width=128pt,
+ title={(a) Multiplier orbit},
+ xmin=-1.084,xmax=-0.916,ymin=-1.084,ymax=-0.916,
+ xtick={-1.07,-1,-0.93},ytick={-1.07,-1,-0.93},
+ xlabel={$\lambda_2^k$},ylabel={$\lambda_3^k$}]
+ \addplot[orbitteal!35,thin,domain=0:360,samples=181]
+    ({-1+0.07*cos(x)},{-1-0.07*sin(x)});
+ \addplot[only marks,orbitteal,mark=*,mark size=1.1pt,samples at={1,...,62}]
+    ({-1+0.07*cos(x*\angledeg)},{-1-0.07*sin(x*\angledeg)});
+ \addplot[only marks,resrust,mark=square*,mark size=2.05pt]
+    coordinates {(-0.93,-1)};
+ \addplot[only marks,inkblue,mark=+,mark size=3.4pt,line width=.9pt]
+    coordinates {(-1,-1)};
+ \node[font=\footnotesize,inkblue,above=3pt] at (axis cs:-1,-1) {KKT};
+ \node[font=\footnotesize,resrust,left=3pt] at (axis cs:-.93,-1) {$k=0$};
+\end{axis}
+\begin{axis}[rotation axis,at={(phaseplot.south east)},anchor=south west,
+ xshift=75pt,width=202pt,xmin=-2,xmax=128,ymin=-.007,ymax=.177,
+ title={(b) Near return and feasibility},
+ xtick={0,21,42,63,84,105,126},ytick={0,.05,.10,.15},
+ xlabel={Sweep $k$},ylabel={Euclidean norm},
+ legend columns=2,legend style={draw=none,fill=white,font=\footnotesize,
+ at={(.5,.992)},anchor=north,inner sep=1.5pt,column sep=3.8pt},
+ legend cell align=left]
+ \addplot[orbitteal,mark=*,mark size=.64pt,line width=.7pt,
+    samples at={1,...,126}] ({x},{.14*abs(sin(x*\angledeg/2))});
+ \addlegendentry{$\|\lambda^k-\lambda^0\|$}
+ \addplot[resrust,densely dashed,line width=1pt,domain=1:126,samples=2]
+    {7/(50*sqrt(401))};
+ \addlegendentry{$\|x^k+y^k+z^k-b\|$}
+ \draw[inkblue!70,thin] (axis cs:63,.013) -- (axis cs:63,.081);
+ \node[font=\footnotesize,inkblue,above=0pt] at (axis cs:63,.081) {$k=63$};
+ \addplot[only marks,orbitteal,mark=*,mark options={fill=white},
+    mark size=1.85pt,forget plot] coordinates {(63,\returngap)};
+\end{axis}
+\end{tikzpicture}
+\endgroup
+\caption{Aperiodic motion at \(\beta=\tau=1\).
+(a) The first \(63\) multiplier positions lie on a circle of radius
+\(0.07\) centered at \((-1,-1)\). The square marks the start.
+(b) At step \(63\) the multiplier nearly returns to its initial value.
+The primal residual norm remains equal to \(7/(50\sqrt{401})\)
+at every completed sweep.}
+\label{fig:rotation}
+\end{figure}
