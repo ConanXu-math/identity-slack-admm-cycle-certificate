@@ -1,0 +1,151 @@
+% 在 figures_en 目录中运行 pdflatex fig_research_teaser.tex。
+% 坐标保留五位小数，距离比保留六位小数。所有标记均基于舍入前的数据。
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,plotmarks}
+\definecolor{ink}{HTML}{17354B}
+\definecolor{orbit}{HTML}{086C75}
+\definecolor{chord}{HTML}{BE4A18}
+\definecolor{muted}{HTML}{435F70}
+\definecolor{rulegray}{HTML}{C1D0D5}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1pt,y=1pt,ink,line join=round,line cap=round,
+    every node/.style={inner sep=0pt,outer sep=0pt,font=\small},
+    heading/.style={anchor=base west,font=\bfseries\fontsize{10.95}{13}\selectfont},
+    detail/.style={font=\footnotesize,text=muted},
+    cycle line/.style={orbit,line width=.68pt},
+    switch/.style={only marks,mark=square*,mark size=1.82pt,
+        mark options={draw=white,fill=chord,line width=.4pt}},
+    direction/.style={-{Stealth[length=5pt,width=4.5pt]},draw=orbit,line width=1pt}
+]
+\path[use as bounding box] (0,0) rectangle (466,264);
+\draw[rulegray,line width=.5pt] (222,37) -- (222,262);
+\draw[rulegray,line width=.5pt] (0,143) -- (209,143);
+
+% (a) 两幅图均按坐标等比例显示 (q_1,q_2)，方形标出新分支的第一点。
+\node[heading] at (1,253) {(a)\enspace AI searches at \(\boldsymbol{\vartheta=1}\)};
+% certificates/orbit_66.json 的 phases[k].q_equals_z_plus_lambda。
+\begin{scope}[shift={(51,207)},x=31pt,y=31pt]
+  \begin{scope}[shift={(1,-1)}]
+    \draw[cycle line] plot[mark=*,mark size=.85pt] coordinates {
+      (-1.15177,-0.00862) (-1.06168,-0.00536) (-0.97119,0.00371) (-0.88070,0.01648)
+      (-0.79130,0.03819) (-0.70379,0.06866) (-0.61897,0.10759) (-0.53760,0.15464)
+      (-0.46041,0.20938) (-0.38810,0.27132) (-0.32133,0.33990) (-0.26069,0.41449)
+      (-0.20675,0.49443) (-0.15998,0.57898) (-0.12082,0.66739) (-0.08962,0.75886)
+      (-0.06666,0.85254) (-0.05215,0.94761) (-0.04623,1.04319) (-0.04896,1.13841)
+      (-0.06030,1.23243) (-0.08017,1.32437) (-0.10837,1.41342) (-0.14467,1.49876)
+      (-0.18873,1.57961) (-0.24016,1.65525) (-0.29849,1.72498) (-0.36320,1.78818)
+      (-0.43371,1.84426) (-0.50937,1.89272) (-0.58950,1.93311) (-0.67338,1.96506)
+      (-0.76025,1.98829) (-0.84933,2.00257) (-0.93981,2.00778) (-1.03086,2.00387)
+      (-1.12167,1.99086) (-1.21141,1.96888) (-1.29927,1.93811) (-1.38446,1.89884)
+      (-1.46619,1.85141) (-1.54373,1.79625) (-1.61638,1.73386) (-1.68347,1.66480)
+      (-1.74439,1.58969) (-1.79860,1.50922) (-1.84559,1.42410) (-1.88494,1.33512)
+      (-1.91629,1.24306) (-1.93936,1.14877) (-1.95392,1.05310) (-1.95985,0.95691)
+      (-1.95709,0.86108) (-1.94566,0.76647) (-1.92567,0.67394) (-1.89728,0.58433)
+      (-1.86075,0.49845) (-1.81641,0.41708) (-1.76467,0.34097) (-1.70598,0.27079)
+      (-1.64087,0.20719) (-1.56993,0.15075) (-1.49381,0.10198) (-1.41319,0.06133)
+      (-1.32879,0.02916) (-1.24139,0.00577)
+    } -- cycle;
+    \draw plot[switch] coordinates {(-1.15177,-0.00862) (-0.97119,0.00371)};
+  \end{scope}
+\end{scope}
+% 从 certificates/period23_certificate.json 的第零相位开始，用
+% period23_instance.json 的矩阵执行 23 次有理数更新，取 q=z+lambda。
+\begin{scope}[shift={(157,207)},x=20pt,y=20pt]
+  \begin{scope}[shift={(1.14,1.14)}]
+    \draw[cycle line] plot[mark=*,mark size=1.18pt] coordinates {
+      (0.08246,-2.25309) (0.33795,-1.83711) (0.27022,-1.35108) (0.18184,-0.83589)
+      (0.07555,-0.33118) (-0.04691,0.12741) (-0.21414,0.39927) (-0.46923,0.35499)
+      (-0.78782,0.29389) (-1.14314,0.21674) (-1.50802,0.12331) (-1.85674,0.01451)
+      (-2.16675,-0.10775) (-2.41277,-0.33145) (-2.57175,-0.65269) (-2.62332,-1.04234)
+      (-2.56099,-1.46507) (-2.38165,-1.87977) (-2.09330,-2.24460) (-1.71381,-2.52064)
+      (-1.27010,-2.67555) (-0.79646,-2.68691) (-0.33200,-2.54475)
+    } -- cycle;
+    \draw plot[switch] coordinates {
+      (0.08246,-2.25309) (-0.04691,0.12741) (-2.16675,-0.10775)
+      (-2.57175,-0.65269) (-2.62332,-1.04234)};
+  \end{scope}
+\end{scope}
+\foreach \pos/\name/\period/\method in
+    {51/Codex/66/Prescribed branches,157/Kimi Code/23/Inferred branches}{
+  \node[detail] at (\pos,214) {Period};
+  \node[font=\Large\bfseries] at (\pos,201) {\period};
+  \node[font=\small\bfseries] at (\pos,163) {\name};
+  \node[detail] at (\pos,152) {\method};
+}
+
+% (b) 固定原问题和第零相位，按正文的乘子更新迭代完整状态 (y,z,lambda)。
+% 横坐标 j 对应 k=66j。纵坐标为 ||q^k-q*|| / ||q^0-q*||，q*=(-1,1)。
+\node[heading] at (1,126) {(b)\enspace Period-66 QP, same start};
+\begin{scope}[shift={(32,58)},x=3.4pt,y=52pt]
+  \draw[rulegray,line width=.48pt] (0,.5) -- (40,.5);
+  \draw[muted,line width=.5pt] (0,1.08) -- (0,0) -- (40,0);
+  \foreach \j/\k in {0/0,10/660,20/1320,30/1980,40/2640}{
+    \draw[muted,line width=.45pt] (\j,0) -- ++(0,-2.4pt)
+      node[detail,below=3pt] {\(\k\)};
+  }
+  \foreach \d in {0,0.5,1}{
+    \draw[muted,line width=.45pt] (0,\d) -- ++(-2.4pt,0)
+      node[detail,left=3pt] {\(\d\)};
+  }
+  \node[rotate=90] at (-7.7,.52) {\(d_k/d_0\)};
+  \node at (45,0) {\(k\)};
+  \draw[orbit,line width=.8pt] plot[mark=*,mark size=.68pt,samples at={0,...,40}] (\x,1);
+  \draw[chord,line width=.95pt] plot[mark=*,mark size=.75pt] coordinates {
+    (0,1.000000) (1,0.614887) (2,0.746359) (3,0.560938) (4,0.532415)
+    (5,0.511909) (6,0.368675) (7,0.442302) (8,0.270857) (9,0.356252)
+    (10,0.229039) (11,0.267210) (12,0.210510) (13,0.188706) (14,0.190524)
+    (15,0.131047) (16,0.162422) (17,0.098707) (18,0.128953) (19,0.085603)
+    (20,0.095429) (21,0.078934) (22,0.066824) (23,0.070735) (24,0.046734)
+    (25,0.059475) (26,0.036197) (27,0.046546) (28,0.032070) (29,0.034002)
+    (30,0.029558) (31,0.023657) (32,0.026193) (33,0.016738) (34,0.021716)
+    (35,0.013352) (36,0.016754) (37,0.012031) (38,0.012090) (39,0.011049)
+    (40,0.008379)};
+  \node[orbit,right=5pt] at (40,1) {\(\vartheta=1\)};
+  \node[chord] at (30,.29) {\(\vartheta=1/2\)};
+\end{scope}
+
+% (c) 旋转示意。为便于区分两条相等的弦，放大了单步转角。
+\node[heading] at (236,253) {(c)\enspace Rotation on one branch \(\boldsymbol{(+,-,-)}\)};
+\node at (350,235) {Fix \(\vartheta>0\), prescribe a rotation, then recover \(P,Q\succ0\).};
+\begin{scope}[shift={(344,145)}]
+  \def\radius{68pt}
+  \coordinate (O) at (0,0);
+  \coordinate (A) at (88:\radius);
+  \coordinate (B) at (40:\radius);
+  \coordinate (C) at (-8:\radius);
+  \fill[orbit!6] (O) -- (A) arc (88:-8:\radius) -- cycle;
+  \draw[orbit!70,line width=.85pt] (O) circle[radius=\radius];
+  \draw[direction] (187:\radius) arc (187:151:\radius);
+  \draw[direction] (-32:\radius) arc (-32:-70:\radius);
+  \foreach \P in {A,B,C}{\draw[muted!80,line width=.6pt] (O) -- (\P);}
+  \foreach \angle in {64,16}{
+    \draw[muted,line width=.6pt,-{Stealth[length=3.4pt,width=3pt]}]
+       (\angle+24:19pt) arc[start angle=\angle+24,delta angle=-48,radius=19pt];
+    \node[muted] at (\angle:29pt) {\(\varphi\)};
+  }
+  \draw[chord,line width=1.65pt] (A) -- (B) -- (C);
+  \foreach \P/\Q/\ang in {A/B/64,B/C/16}{
+    \path (\P) -- (\Q) coordinate[midway] (mid);
+    \draw[chord,line width=1.1pt] (mid) ++(\ang:3.1pt) -- ++(\ang:-6.2pt);
+  }
+  \foreach \P in {A,B,C}{\filldraw[fill=chord,draw=white,line width=.7pt] (\P) circle (2.45pt);}
+  \node[above right=2.3pt] at (A) {\(\lambda^{k-1}\)};
+  \node[above right=2.5pt] at (B) {\(\lambda^k\)};
+  \node[right=4pt] at (C) {\(\lambda^{k+1}\)};
+  \draw[ink,line width=1pt] (-3,0) -- (3,0) (0,-3) -- (0,3);
+  \node[left=7pt] at (O) {\(\lambda^\star\)};
+  \node[detail,below=7pt] at (O) {KKT};
+\end{scope}
+\node[font=\normalsize] at (349,61)
+  {\(\displaystyle\textcolor{chord}{\|\lambda^{k+1}-\lambda^k\|}
+         =\tau\|r^{k+1}\|=\mathrm{const}>0\)};
+\node[detail] at (349,44) {Each sweep moves the multiplier the same distance.};
+
+\draw[ink,line width=.65pt] (0,30) -- (466,30);
+\node[font=\bfseries\fontsize{10.95}{13}\selectfont] at (233,13)
+  {For every \(\boldsymbol{\vartheta>0}\), direct three-block ADMM can fail to converge on a single branch.};
+\end{tikzpicture}
+\end{document}

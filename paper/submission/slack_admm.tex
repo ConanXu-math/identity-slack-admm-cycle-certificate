@@ -275,10 +275,13 @@ all \(\vartheta>0\) and its Lean proof are independent of both cycles.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures_en/fig_research_teaser.pdf}
-\caption{From periodic orbits to a rotation on a single projection branch.
-After verifying the period-\(66\) orbit, the researchers asked whether a
-smaller multiplier step could restore convergence for this problem and
-whether one step size could guarantee convergence for the entire class.}
+\caption{From switching cycles to a single-branch rotation.
+(a) For \(q=z+\lambda\), squares in the \((q_1,q_2)\) plots mark changes
+in the full sign pattern.
+(b) We sample \(d_k=\|q^k-q^\star\|\) every \(66\) sweeps.
+Halving the step restores convergence from this start.
+(c) During Lean~4 formalization, we prescribed a rotation and recovered
+the Hessians by interpolation. The angle \(\varphi\) is enlarged for clarity.}
 \label{fig:discovery-overview}
 \end{figure}
 
