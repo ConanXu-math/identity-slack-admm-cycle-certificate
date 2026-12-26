@@ -29,6 +29,14 @@ name = "Dynamics"
 [[lean_lib]]
 name = "Hessian"
 [[lean_lib]]
+name = "Theorem21"
+[[lean_lib]]
+name = "Aperiodic"
+[[lean_lib]]
+name = "StandardData"
+[[lean_lib]]
+name = "StandardStep"
+[[lean_lib]]
 name = "Audit"
 
 [[lean_lib]]

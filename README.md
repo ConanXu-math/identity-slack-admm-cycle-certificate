@@ -14,10 +14,15 @@ ADMM has a bounded non-KKT periodic sequence, despite a unique KKT point.
 
 ## Journal supplement
 
-[Theorem 4.2, Lean proofs and exact examples](supplement/README.md)
-give a counterexample for **every prescribed positive multiplier step**.
-The two Hessians may depend on the step. The active set stays fixed and
-the primal residual has constant positive norm after each sweep.
+[Theorem 2.1](supplement/lean/Theorem21.lean) gives a counterexample for
+**every prescribed positive relative multiplier step**. The Hessians may
+depend on the step. With those Hessians fixed, feasible initial points can
+be chosen arbitrarily close to the unique KKT point. The projection signs
+remain fixed throughout the iteration.
+
+In the [standard-step example](supplement/lean/StandardStep.lean), the
+multiplier never repeats and the squared residual equals $49/1002500$
+after every sweep. See the [proof and verification guide](supplement/README.md).
 The [Lean project](supplement/lean/) also includes proofs for the two
 periodic examples, with credit to the upstream formalization.
 

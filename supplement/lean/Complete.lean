@@ -75,9 +75,13 @@ def Realizes (Q R : Form) (t r ε : ℝ) : Prop :=
   Bornology.IsBounded (Set.range w) ∧
   (¬ ∃ l, Tendsto w atTop (𝓝 l)) ∧ Orbit t r ε w
 
-theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
-    ∃ Q R : Form, SPD Q ∧ SPD R ∧ ∀ᶠ ε in 𝓝[>] (0:ℝ), Realizes Q R t r ε := by
-  obtain ⟨Q,R,hQ,hR,Qx,Qy,Rx,Ry⟩ := forms t r hr good
+/-- 同一对插值矩阵适用于满足投影符号条件的每个正半径。 -/
+theorem realizes_of_signs {t r ε : ℝ} (ht : 0 < t) (hr : 0 < r) (he : 0 < ε)
+    {Q R : Form} (hQ : SPD Q) (hR : SPD R)
+    (Qx : Match Q (xx t r) (dx t r)) (Qy : Match Q (xy r) (ex t r))
+    (Rx : Match R (yx t r) (dy t r)) (Ry : Match R (yy t r) (ey t r))
+    (signs : ∀ p : Phase, ‖p‖ ≤ ε → StrictAt t r p) :
+    Realizes Q R t r ε := by
   have hs : 0 < sine r := by unfold sine; positivity
   have hc : cosine r < 1 := sub_lt_self _ (mul_pos hr hs)
   let q : ℕ → Phase := fun n => (nextPhase r)^[n] (1,0)
@@ -85,20 +89,11 @@ theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
     fun n => Function.iterate_succ_apply' _ n _
   obtain ⟨unit, nc⟩ := rotating (cosine r) (-sine r) (by rw [neg_sq]; exact circle r)
     hc q (by change (1:ℝ)^2 + 0^2 = 1; norm_num) hq
-  obtain ⟨δ,hδ,inside⟩ := Metric.eventually_nhds_iff.mp
-    (((projected t r).and (strict_near t r)).and (exact_sweep t r Q R hQ hR Qx Qy Rx Ry))
-  refine ⟨Q,R,hQ,hR,?_⟩
-  have pos : ∀ᶠ ε : ℝ in 𝓝[>] (0:ℝ), 0 < ε := self_mem_nhdsWithin
-  have below : ∀ᶠ ε : ℝ in 𝓝[>] (0:ℝ), ε < δ :=
-    (eventually_lt_nhds hδ).filter_mono nhdsWithin_le_nhds
-  filter_upwards [pos,below] with ε he hsmall
   let p : ℕ → Phase := fun n => ε • q n
-  have small (n : ℕ) : dist (p n) 0 < δ := by
-    rw [dist_zero_right]
+  have small (n : ℕ) : ‖p n‖ ≤ ε := by
     unfold p
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos he]
-    have h := mul_le_of_le_one_right he.le (unit_bound (unit n))
-    exact h.trans_lt hsmall
+    exact mul_le_of_le_one_right he.le (unit_bound (unit n))
   have rot (n : ℕ) : prev r (p (n+1)) = p n := by
     have h : p (n+1) = nextPhase r (p n) := by
       unfold p
@@ -111,11 +106,12 @@ theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
     (¬ ∃ l, Tendsto (run w) atTop (𝓝 l)) ∧ Orbit t r ε (run w)
   refine ⟨?_,?_,?_,?_,?_⟩
   · change Feasible (init (w 0))
-    refine ⟨?_, (inside (small 0)).1.1.1⟩
+    refine ⟨?_, (projected_at (signs _ (small 0))).1⟩
     simp only [init]
     abel
   · intro n
-    have h := (inside (small (n+1))).2 (run w n).1
+    have h := exact_sweep_at t r Q R hQ hR Qx Qy Rx Ry
+      (signs _ (small (n+1))) (run w n).1
     rw [rot n] at h
     change IsStep Q R t ((run w n).1, (run w n).2) (w (n+1))
     rw [sameTail]
@@ -123,12 +119,13 @@ theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
   · have cont : Continuous (state t r) := by
       unfold state X Y Z L combo
       fun_prop
-    have hb := ((isCompact_closedBall (0 : Phase) δ).image cont).isBounded
+    have hb := ((isCompact_closedBall (0 : Phase) ε).image cont).isBounded
     apply (hb.insert (init (w 0))).subset
     rintro _ ⟨n,rfl⟩
     cases n with
     | zero => exact mem_insert _ _
-    | succ n => exact mem_insert_of_mem _ ⟨p (n+1), (small _).le, rfl⟩
+    | succ n =>
+      exact mem_insert_of_mem _ ⟨p (n+1), by simpa [Metric.mem_closedBall] using small (n+1), rfl⟩
   · rintro ⟨l,lim⟩
     let recover := fun v : State =>
       ((v.2.2.2.2.1 + 1)/(7*t*ε), (v.2.2.2.2.2 + 1)/(7*t*ε))
@@ -141,7 +138,7 @@ theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
     exact nc ⟨recover l, ((cont.tendsto l).comp lim).congr recover_phase⟩
   · refine ⟨he,hc,?_,fun _ => rfl,?_⟩
     · intro n
-      obtain ⟨hz,hl,hm⟩ := (inside (small (n+1))).1.2
+      obtain ⟨hz,hl,hm⟩ := signs _ (small (n+1))
       have hi : rhs - (run w (n+1)).1 - (run w (n+1)).2.1 + (run w n).2.2.2 =
           Z t r (p (n+1)) + normal t r (p (n+1)) := by
         rw [sameTail w n]
@@ -161,6 +158,21 @@ theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
         unfold UnitCircle at hu
         linear_combination ε^2 * hu
       rw [hp]
+
+theorem construct (t r : ℝ) (ht : 0 < t) (hr : 0 < r) (good : Good t r) :
+    ∃ Q R : Form, SPD Q ∧ SPD R ∧ ∀ᶠ ε in 𝓝[>] (0:ℝ), Realizes Q R t r ε := by
+  obtain ⟨Q,R,hQ,hR,Qx,Qy,Rx,Ry⟩ := forms t r hr good
+  obtain ⟨δ,hδ,inside⟩ := Metric.eventually_nhds_iff.mp (strict_near t r)
+  refine ⟨Q,R,hQ,hR,?_⟩
+  have pos : ∀ᶠ ε : ℝ in 𝓝[>] (0:ℝ), 0 < ε := self_mem_nhdsWithin
+  have below : ∀ᶠ ε : ℝ in 𝓝[>] (0:ℝ), ε < δ :=
+    (eventually_lt_nhds hδ).filter_mono nhdsWithin_le_nhds
+  filter_upwards [pos,below] with ε he hsmall
+  apply realizes_of_signs ht hr he hQ hR Qx Qy Rx Ry
+  intro p hp
+  apply inside
+  rw [dist_zero_right]
+  exact lt_of_le_of_lt hp hsmall
 
 theorem explicit_counterexample (t : ℝ) (ht : 0 < t) : Counterexample t := by
   have pos : ∀ᶠ r : ℝ in 𝓝[>] (0:ℝ), 0 < r := self_mem_nhdsWithin

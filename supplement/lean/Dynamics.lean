@@ -45,9 +45,11 @@ def strictBranch (w w' : State) : Prop :=
   let input := rhs - w'.1 - w'.2.1 + w.2.2.2
   0 < input.1 ∧ input.2.1 < 0 ∧ input.2.2 < 0
 
+def StrictAt (t r : ℝ) (p : Phase) : Prop :=
+  0 < (Z t r p).1 ∧ (normal t r p).2.1 < 0 ∧ (normal t r p).2.2 < 0
+
 theorem strict_near (t r : ℝ) :
-    ∀ᶠ p in 𝓝 (0:Phase), 0 < (Z t r p).1 ∧
-      (normal t r p).2.1 < 0 ∧ (normal t r p).2.2 < 0 := by
+    ∀ᶠ p in 𝓝 (0:Phase), StrictAt t r p := by
   have cz : Continuous (fun p => (Z t r p).1) := by unfold Z; fun_prop
   have cn : Continuous (normal t r) := by
     unfold normal L X Y Z prev spin combo
@@ -67,10 +69,9 @@ theorem normal_first (t r : ℝ) (p : Phase) : (normal t r p).1 = 0 := by
   simp [normal,L,X,Y,Z,combo,xx,xy,yx,yy,rhs]
   ring
 
-theorem projected (t r : ℝ) :
-    ∀ᶠ p in 𝓝 (0:Phase), nn (Z t r p) ∧
+theorem projected_at {t r : ℝ} {p : Phase} (hp : StrictAt t r p) :
+    nn (Z t r p) ∧
       ∀ z, nn z → dot (normal t r p) (z - Z t r p) ≤ 0 := by
-  filter_upwards [strict_near t r] with p hp
   obtain ⟨hz,hl,hm⟩ := hp
   refine ⟨⟨hz.le, le_rfl, le_rfl⟩, ?_⟩
   intro z hzz
@@ -78,18 +79,30 @@ theorem projected (t r : ℝ) :
   exact add_nonpos (mul_nonpos_of_nonpos_of_nonneg hl.le hzz.2.1)
     (mul_nonpos_of_nonpos_of_nonneg hm.le hzz.2.2)
 
-theorem exact_sweep (t r : ℝ) (Q R : Form) (hQ : SPD Q) (hR : SPD R)
+theorem projected (t r : ℝ) :
+    ∀ᶠ p in 𝓝 (0:Phase), nn (Z t r p) ∧
+      ∀ z, nn z → dot (normal t r p) (z - Z t r p) ≤ 0 :=
+  (strict_near t r).mono fun _ hp => projected_at hp
+
+/-- 给定相位的符号条件可以由连续性或显式半径估计得到。 -/
+theorem exact_sweep_at (t r : ℝ) (Q R : Form) (hQ : SPD Q) (hR : SPD R)
     (Qx : Match Q (xx t r) (dx t r)) (Qy : Match Q (xy r) (ex t r))
-    (Rx : Match R (yx t r) (dy t r)) (Ry : Match R (yy t r) (ey t r)) :
-    ∀ᶠ p in 𝓝 (0:Phase), ∀ x₀ : V,
-      IsStep Q R t (x₀,Y t r (prev r p),Z t r (prev r p),L t (prev r p)) (state t r p) := by
-  filter_upwards [projected t r] with p hp
-  intro x₀
+    (Rx : Match R (yx t r) (dy t r)) (Ry : Match R (yy t r) (ey t r))
+    {p : Phase} (signs : StrictAt t r p) (x₀ : V) :
+    IsStep Q R t (x₀,Y t r (prev r p),Z t r (prev r p),L t (prev r p)) (state t r p) := by
+  have hp := projected_at signs
   apply sweep_of_stationarity Q R t _ _ _ _ _ _ _ _ hQ hR _ _ hp.1 hp.2 (multiplier t r p)
   · rw [x_stationarity]
     exact match_combo hQ Qx Qy _ _
   · rw [y_stationarity]
     exact match_combo hR Rx Ry _ _
+
+theorem exact_sweep (t r : ℝ) (Q R : Form) (hQ : SPD Q) (hR : SPD R)
+    (Qx : Match Q (xx t r) (dx t r)) (Qy : Match Q (xy r) (ex t r))
+    (Rx : Match R (yx t r) (dy t r)) (Ry : Match R (yy t r) (ey t r)) :
+    ∀ᶠ p in 𝓝 (0:Phase), ∀ x₀ : V,
+      IsStep Q R t (x₀,Y t r (prev r p),Z t r (prev r p),L t (prev r p)) (state t r p) :=
+  (strict_near t r).mono fun _ hp => exact_sweep_at t r Q R hQ hR Qx Qy Rx Ry hp
 
 end Slack42
 end

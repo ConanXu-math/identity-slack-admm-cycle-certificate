@@ -1,5 +1,6 @@
 module
-public import Complete
+public import Theorem21
+public import StandardStep
 
 /-! 用原始增广拉格朗日函数明确写出三次最小化、可行初值与乘子更新。 -/
 @[expose] public section
@@ -60,3 +61,9 @@ end
 #print axioms Slack42.theorem_4_2
 #print axioms Slack42.no_uniform_step
 #print axioms Slack42.Audit.direct_ADMM
+#print axioms PaperScope.theorem_2_1
+#print axioms Slack42.Standard.good_standard
+#print axioms Slack42.Standard.signs
+#print axioms Slack42.Standard.scaled_trace
+#print axioms Slack42.Standard.multiplier_injective
+#print axioms Slack42.Standard.aperiodic_ADMM
