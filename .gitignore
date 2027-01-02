@@ -15,3 +15,10 @@ build/
 *.out
 /outputs/
 /supplement/lean/.lake/
+.env
+.env.*
+*.pem
+*.key
+.coverage
+/test-results/
+/slack_admm_supplement.zip

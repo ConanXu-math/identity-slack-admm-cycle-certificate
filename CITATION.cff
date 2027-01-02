@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Cite the software revision you used and the paper that states the result. The manuscript listed below is the original preprint."
+type: software
+title: "Exact verification and Lean proofs for direct three-block ADMM counterexamples"
+authors:
+  - name: "identity-slack-admm-cycle-certificate contributors"
+repository-code: "https://github.com/ConanXu-math/identity-slack-admm-cycle-certificate"
+version: "0.4.0.dev0"
+keywords:
+  - ADMM
+  - convex optimization
+  - counterexamples
+  - Lean 4
+  - exact arithmetic
+references:
+  - type: article
+    title: "AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block"
+    authors:
+      - family-names: Xu
+        given-names: Kenan
+      - family-names: Wang
+        given-names: Xiangfeng
+    year: 2026
+    url: "https://arxiv.org/abs/2608.14396"
+  - type: software
+    title: "Lean 4 Verification of Xu and Wang's Counterexample to the Convergence of Three-Block ADMM with an Identity Third Block"
+    authors:
+      - family-names: Goldstick
+        given-names: David I.
+    version: "1.1.0"
+    doi: "10.5281/zenodo.24658161"

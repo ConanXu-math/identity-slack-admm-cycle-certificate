@@ -4,7 +4,7 @@ public import Hessian
 public import KKT
 
 /-!
-# 定理 4.2 的直接构造证明
+# 定理 2.1 的直接构造证明
 
 两个目标由正定对称双线性型和同一个线性项给出。约束为 x+y+z=(1,0,0)，
 z 属于非负正交锥。惩罚参数固定为 1，乘子步长为 t。
@@ -33,13 +33,13 @@ def residual (w : State) := w.1 + w.2.1 + w.2.2.1 - rhs
 /-- 使用坐标内积计算欧氏范数的平方。 -/
 theorem residual_sq (t r : ℝ) (p : Phase) :
     dot (residual (state t r p)) (residual (state t r p)) =
-      98 * (1 - cosine r) * (p.1^2 + p.2^2) := by
+      2 * (1 - cosine r) * (p.1^2 + p.2^2) := by
   have h : residual (state t r p) =
-      (0,7*((prev r p).1 - p.1),7*((prev r p).2 - p.2)) := by
+      (0,(prev r p).1 - p.1,(prev r p).2 - p.2) := by
     ext <;> simp [residual,state,X,Y,Z,xx,xy,yx,yy,rhs,combo,prev,spin,cosine] <;> ring
   rw [h]
   simp only [dot,prev,spin]
-  linear_combination 49 * (p.1^2 + p.2^2) * circle r
+  linear_combination (p.1^2 + p.2^2) * circle r
 
 def phase (r ε : ℝ) (n : ℕ) : Phase := ε • (nextPhase r)^[n] (1,0)
 
@@ -50,7 +50,7 @@ structure Orbit (t r ε : ℝ) (w : ℕ → State) : Prop where
   branch : ∀ n, strictBranch (w n) (w (n+1))
   trajectory : ∀ n, w (n+1) = state t r (phase r ε (n+1))
   distance : ∀ n, dot (residual (w (n+1))) (residual (w (n+1))) =
-    98 * (1 - cosine r) * ε^2
+    2 * (1 - cosine r) * ε^2
 
 theorem Orbit.positive_residual {t r ε : ℝ} {w : ℕ → State} (h : Orbit t r ε w) (n : ℕ) :
     0 < dot (residual (w (n+1))) (residual (w (n+1))) := by
@@ -128,7 +128,7 @@ theorem realizes_of_signs {t r ε : ℝ} (ht : 0 < t) (hr : 0 < r) (he : 0 < ε)
       exact mem_insert_of_mem _ ⟨p (n+1), by simpa [Metric.mem_closedBall] using small (n+1), rfl⟩
   · rintro ⟨l,lim⟩
     let recover := fun v : State =>
-      ((v.2.2.2.2.1 + 1)/(7*t*ε), (v.2.2.2.2.2 + 1)/(7*t*ε))
+      ((v.2.2.2.2.1 + 1)/(t*ε), (v.2.2.2.2.2 + 1)/(t*ε))
     have cont : Continuous recover := by unfold recover; fun_prop
     have recover_phase : ∀ n, recover (run w n) = q n := by
       intro n

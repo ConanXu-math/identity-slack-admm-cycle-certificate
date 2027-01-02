@@ -29,7 +29,7 @@ theorem theorem_2_1 (t : ℝ) (ht : 0 < t) :
     (Metric.tendsto_nhds.mp (start_near t r)) δ hδ
   obtain ⟨ε,close,feas,steps,bounded,diverges,orbit⟩ := (near.and realizes).exists
   refine ⟨path t r ε, close, feas, steps, bounded, diverges, orbit.branch,
-    98 * (1 - cosine r) * ε^2, ?_, orbit.distance⟩
+    2 * (1 - cosine r) * ε^2, ?_, orbit.distance⟩
   simpa only [orbit.distance] using orbit.positive_residual 0
 
 end PaperScope

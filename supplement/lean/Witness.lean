@@ -15,70 +15,92 @@ theorem circle (r : ℝ) : cosine r ^ 2 + sine r ^ 2 = 1 := by
   field_simp
   ring
 
-def u (t r : ℝ) := cosine r * (7*t+7*r*sine r) + 7*sine r^2
-def v (t r : ℝ) := 7*cosine r*sine r - sine r*(7*t+7*r*sine r)
-def h (t r : ℝ) := 7*t*cosine r + 7*r*sine r
-def j (t r : ℝ) := (7-7*t)*sine r
+-- M 的对角元为 1/4，左下角为 4/3。N = J - rI - M。
+-- u、v 记录 (tI - sS)U 的第一行。h、j 记录 tU - sS 的第一行。
+def u (t r : ℝ) := cosine r * (t+r*sine r) + sine r^2
+def v (t r : ℝ) := cosine r*sine r - sine r*(t+r*sine r)
+def h (t r : ℝ) := t*cosine r + r*sine r
+def j (t r : ℝ) := (1-t)*sine r
 
-def d₁ (t r : ℝ) := u t r - 2*r*sine r^2
-def d₂ (t r : ℝ) := -v t r - (8*r-2)*sine r^2
-def e₁ (t r : ℝ) := v t r - 2*sine r^2
-def e₂ (t r : ℝ) := u t r - (8+2*r)*sine r^2
+def d₁ (t r : ℝ) := u t r - r*sine r^2/4
+def d₂ (t r : ℝ) := -v t r - (4*r/3-1/4)*sine r^2
+def e₁ (t r : ℝ) := v t r - sine r^2/4
+def e₂ (t r : ℝ) := u t r - (4/3+r/4)*sine r^2
 
-def aSq (t r : ℝ) := 2*e₁ t r + 8*e₂ t r - 2*d₂ t r
+def aSq (t r : ℝ) := e₁ t r/4 + 4*e₂ t r/3 - d₂ t r/4
 def a (t r : ℝ) := Real.sqrt (aSq t r)
 def disc (t r : ℝ) :=
-  6*h t r - 2*(7*r+2)*j t r + a t r ^ 2/4 + (a t r*r/2)^2
+  2*h t r/3 - 2*(r+1/4)*j t r + a t r ^ 2/4 + (a t r*r/2)^2
 def b (t r : ℝ) := Real.sqrt (disc t r) - a t r*r/2
 
-def xx (t r : ℝ) : V := (a t r, 2*sine r, 8*sine r)
-def xy (r : ℝ) : V := (0, 0, 2*sine r)
-def yx (t r : ℝ) : V := (-a t r/2, -(7*r+2)*sine r, -sine r)
-def yy (t r : ℝ) : V := (-b t r, -7*sine r, -(7*r+2)*sine r)
+def xx (t r : ℝ) : V := (a t r, sine r/4, 4*sine r/3)
+def xy (r : ℝ) : V := (0, 0, sine r/4)
+def yx (t r : ℝ) : V := (-a t r/2, -(r+1/4)*sine r, -sine r/3)
+def yy (t r : ℝ) : V := (-b t r, -sine r, -(r+1/4)*sine r)
 def dx (t r : ℝ) : V := (-a t r*r*sine r, d₁ t r, d₂ t r)
 def ex (t r : ℝ) : V := (-a t r*sine r, e₁ t r, e₂ t r)
 def dy (t r : ℝ) : V := ((-a t r*r/2-b t r)*sine r, h t r, -j t r)
 def ey (t r : ℝ) : V := ((-a t r/2+b t r*r)*sine r, j t r, h t r)
 
-def X₁ (t r : ℝ) := -a t r ^ 2*r + 2*d₁ t r + 8*d₂ t r
-def X₂ (t r : ℝ) := 2*d₂ t r
-def X₃ (t r : ℝ) := 2*e₂ t r
+def X₁ (t r : ℝ) := -a t r ^ 2*r + d₁ t r/4 + 4*d₂ t r/3
+def X₂ (t r : ℝ) := d₂ t r/4
+def X₃ (t r : ℝ) := e₂ t r/4
 def Y₁ (t r : ℝ) :=
-  (-a t r/2)*(-a t r*r/2-b t r) - (7*r+2)*h t r + j t r
+  (-a t r/2)*(-a t r*r/2-b t r) - (r+1/4)*h t r + j t r/3
 def Y₂ (t r : ℝ) :=
-  (-a t r/2)*(-a t r/2+b t r*r) - (7*r+2)*j t r - h t r
+  (-a t r/2)*(-a t r/2+b t r*r) - (r+1/4)*j t r - h t r/3
 def Y₃ (t r : ℝ) :=
-  -b t r*(-a t r/2+b t r*r) - 7*j t r - (7*r+2)*h t r
+  -b t r*(-a t r/2+b t r*r) - j t r - (r+1/4)*h t r
 
 def Good (t r : ℝ) : Prop :=
   0 < aSq t r ∧ 0 < disc t r ∧ 0 < X₁ t r ∧
   0 < X₁ t r * X₃ t r - X₂ t r ^ 2 ∧ 0 < Y₁ t r ∧
   0 < Y₁ t r * Y₃ t r - Y₂ t r ^ 2
 
+/-- 两个极限矩阵均为标量矩阵时，对角元相等及非对角元为零所确定的参数。 -/
+theorem parameter_choice {t x y w n : ℝ} (ht : 0 < t)
+    (hx : x^2 = n*t) (hy : y^2 = t)
+    (hdiag : -w*y = (x+w)*y) (hoff : -w*(x+w)+(1-n)*t = 0) :
+    w = -x/2 ∧ n = 4/3 ∧ x^2 = 4*t/3 := by
+  have hne : y ≠ 0 := by intro h0; rw [h0] at hy; nlinarith
+  have hw : w = -x/2 := by linarith only [mul_right_cancel₀ hne hdiag]
+  rw [hw] at hoff
+  have hn : n = 4/3 := by
+    apply mul_right_cancel₀ ht.ne'
+    nlinarith only [hoff,hx]
+  exact ⟨hw,hn,by rw [hx,hn]; ring⟩
+
 theorem good_zero (t : ℝ) (ht : 0 < t) : Good t 0 := by
-  have hA : aSq t 0 = 56*t := by
-    simp [aSq, e₁, e₂, d₂, u, v, sine, cosine]; ring
-  have ha : a t 0 ^ 2 = 56*t := by
+  have hA : aSq t 0 = 4*t/3 := by
+    simp [aSq, e₁, e₂, d₂, u, v, sine, cosine]
+  have ha : a t 0 ^ 2 = 4*t/3 := by
     unfold a; rw [hA, Real.sq_sqrt (by positivity)]
-  have hd : disc t 0 = 56*t := by
+  have hd : disc t 0 = t := by
     unfold disc
     rw [ha]
     simp [h,j,cosine,sine]; ring
-  have hab : b t 0 = a t 0 := by simp [b,hd,a,hA]
-  have hx : X₁ t 0 = 14*t := by simp [X₁,d₁,d₂,u,v,sine,cosine]; ring
+  have hb : b t 0 = Real.sqrt t := by simp [b,hd]
+  have hab : b t 0 ≤ a t 0 := by
+    rw [hb,a,hA]
+    exact Real.sqrt_le_sqrt (by linarith)
+  have hb0 : 0 ≤ b t 0 := hb.symm ▸ Real.sqrt_nonneg t
+  have hb2 : b t 0 ^ 2 = t := by rw [hb,Real.sq_sqrt ht.le]
+  have pos : 0 < a t 0*b t 0/2 - t/4 := by
+    linarith only [ht, hb2, mul_le_mul_of_nonneg_right hab hb0]
+  have hx : X₁ t 0 = t/4 := by simp [X₁,d₁,d₂,u,v,sine,cosine]
   have hx' : X₂ t 0 = 0 := by simp [X₂,d₂,v,sine,cosine]
-  have hx'' : X₃ t 0 = 14*t := by simp [X₃,e₂,u,sine,cosine]; ring
-  have hy : Y₁ t 0 = 14*t := by
-    simp [Y₁,hab,h,j,cosine,sine]; nlinarith only [ha]
-  have hy' : Y₂ t 0 = 7*t := by
-    simp [Y₂,h,j,cosine,sine]; nlinarith only [ha]
-  have hy'' : Y₃ t 0 = 14*t := by
-    simp [Y₃,hab,h,j,cosine,sine]; nlinarith only [ha]
+  have hx'' : X₃ t 0 = t/4 := by simp [X₃,e₂,u,sine,cosine]
+  have hy : Y₁ t 0 = a t 0*b t 0/2 - t/4 := by
+    simp [Y₁,h,j,cosine,sine]; ring
+  have hy' : Y₂ t 0 = 0 := by
+    simp [Y₂,h,j,cosine,sine]
+    nlinarith only [ha]
+  have hy'' : Y₃ t 0 = a t 0*b t 0/2 - t/4 := by
+    simp [Y₃,h,j,cosine,sine]; ring
   unfold Good
   rw [hA,hd,hx,hx',hx'',hy,hy',hy'']
-  have ht2 := sq_pos_of_pos ht
-  refine ⟨by positivity, by positivity, by positivity, ?_, by positivity, ?_⟩ <;>
-    linarith only [ht2]
+  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]
+  exact ⟨by positivity, ht, by positivity, by positivity, pos, mul_pos pos pos⟩
 
 theorem good_near (t : ℝ) (ht : 0 < t) : ∀ᶠ r in 𝓝 (0 : ℝ), Good t r := by
   have cs : Continuous sine := by

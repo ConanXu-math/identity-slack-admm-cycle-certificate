@@ -1,50 +1,31 @@
-# Python exact verifiers
+# Python verification programs
 
-This directory owns the Python implementation and cross-check entry points.
-Generated artifacts are written to `../certificates/`; no certificate JSON is
-stored beside executable code.
+Start at the repository root with `python verify.py` for all three journal examples, or `python verify.py --full` for the [complete Python checks](../docs/REPRODUCIBILITY.md#verification-commands). Both use a separate working directory for regenerated data.
 
-## Entry points
+## Individual programs
 
-- `signed_cycle_certificate.py`: exact four-dimensional signed-state checker.
-- `strict_cycle_certificate.py`: independent exact six-dimensional checker.
-- `verify_certificate_pair.py`: regenerates both Python certificates and the
-  shared manifest.
-- `verify_period23_certificate.py`: regenerates the exact rational period-23
-  replay, full phase-zero initialization, 23-step return map, Lyapunov, and
-  invariant-neighborhood certificate.
-- `verify_all.py`: runs the period-66 and period-23 certificate paths and
-  propagates the first failure.
-- `verify_matlab_certificate.py`: compares the frozen MATLAB JSON with the
-  Python artifacts.
-- `export_orbit_66.py`: writes all 66 cyclic phases as exact and decimal data.
-- `certify_relaxed_multiplier_half_convergence.py`: exact `tau = 1/2` base
-  certificate.
-- `analyze_identity_slack_universal_step_obstruction.py`: exact obstruction to a
-  problem-independent relative multiplier step.
-- `analyze_identity_slack_small_step_local_instability.py`: companion local
-  instability family used by the universal-step obstruction.
-- `verify_universal_step_obstruction.py`: regenerate/check the tracked
-  universal-step obstruction certificate. Exact fields remain byte-strict;
-  only the six platform-dependent NumPy/LAPACK spectral-radius sanity values
-  use absolute tolerance `1e-12`.
-- `verify_kimi_provenance.py`: verify the sanitized Kimi route ledger,
-  terminal bytes, accounting, frozen-start inventory, and route file hashes.
-- `certify_relaxed_multiplier_interval_theory.py`: exact common-Lyapunov,
-  finite-prefix capture, and local-Schur certificates.
-- `tests/test_relaxed_multiplier_interval_theory.py`: direct-replay and
-  algebraic regression tests for the relaxation result.
+Run the commands below from the repository root. The column on the right identifies files a direct invocation may replace. The [journal driver](../verify.py) passes separate output paths.
 
-Run from the repository root:
+| Command | Result | Default destination |
+| --- | --- | --- |
+| `python supplement/verify_rotation.py --show-data` | Symbolic identities, positive definite Hessians, feasible start and constant squared residual | Terminal |
+| `python supplement/verify_rotation.py --step 1/100` | A new problem for a prescribed relative step | Terminal |
+| `python python/verify_all.py` | Original period-66 and period-23 checks | Both periodic result sets below |
+| `python python/verify_certificate_pair.py` | Compare the [signed](signed_cycle_certificate.py) and [full update](strict_cycle_certificate.py) formulations for period 66 | `certificate_signed.json`, `certificate_raw.json`, `instance_manifest.json` |
+| `python python/verify_period23_certificate.py` | Exact replay and a return-invariant ellipsoid for the [rational instance](../certificates/period23_instance.json) | `period23_certificate.json` |
+| `python python/export_orbit_66.py` | Exact and decimal coordinates at every phase | `orbit_66.json` |
+| `python python/certify_relaxed_multiplier_interval_theory.py` | Local stability and fixed-initialization intervals, using the [half-step certificate](certify_relaxed_multiplier_half_convergence.py) | `relaxed_multiplier_certificate.json`, `relaxed_multiplier_summary.md` |
+| `python python/verify_matlab_certificate.py` | Compare the saved MATLAB fields with Python | Terminal |
+| `python python/verify_universal_step_obstruction.py --check` | Earlier [step interval](analyze_identity_slack_universal_step_obstruction.py) and [instability](analyze_identity_slack_small_step_local_instability.py) calculations | Terminal |
+| `python python/verify_research_process_archive.py` | Check the archived file list and hashes | Terminal |
+| `python python/verify_kimi_provenance.py --check` | Check the published Kimi ledger, timing and endpoint evidence | Terminal |
+
+The certificate filenames above are relative to [certificates/](../certificates/). To reproduce the journal rotation use the [rotation program](../supplement/verify_rotation.py). The two files beginning with `analyze_identity_slack_` reproduce the preprint step-size argument.
+
+## Regression tests
 
 ```bash
-python python/verify_all.py
-python python/verify_kimi_provenance.py --check
-python -m unittest discover -s tests -p "test_*.py"
-python python/verify_matlab_certificate.py
-python python/export_orbit_66.py
-python python/certify_relaxed_multiplier_interval_theory.py
-python python/verify_universal_step_obstruction.py --check
-python -m pytest -q python/tests/test_relaxed_multiplier_interval_theory.py
-git diff --exit-code -- certificates/
+python -m pytest -q
 ```
+
+The [test suite](../tests/) checks the rotation, three-example driver, period-23 data, earlier step-size calculation and research records. The [interval tests](tests/test_relaxed_multiplier_interval_theory.py) check the period-66 step-size result. See the [proof guide](../supplement/README.md) for the Lean statements and notation.

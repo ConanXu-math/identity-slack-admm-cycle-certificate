@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Include the journal rotation construction, its Lean 4 proofs and the
+  exact standard-step example with squared residual `1/1002500`.
+- Add a single verification command for the three examples, compare the
+  regenerated certificates in a separate directory and run the maintained
+  tests from the repository root.
+- Map the journal statements to the archived preprint, Python scripts and
+  Lean declarations. Keep the preprint evidence and search records unchanged.
+
 - Add a deterministic, privacy-preserving Kimi route provenance verifier,
   sanitized event ledger, exact terminal artifacts, and a corrected frozen
   start inventory.

@@ -3,7 +3,7 @@ public import Aperiodic
 public import StandardData
 public import Complete
 
-/-! 第 2.4 节的标准步长算例，参数 r = 1/20，半径 ε = 1/100。 -/
+/-! 例 2.4 的标准步长算例，参数 r = 1/20，半径 ε = 1/100。 -/
 @[expose] public section
 noncomputable section
 open Filter Topology
@@ -29,7 +29,7 @@ def trajectory : ℕ → State := path 1 (1/20) (1/100)
 /-- 第零步只改动 x，因此乘子的显式表示对 n = 0 也成立。 -/
 theorem multiplier_eq (n : ℕ) :
     (trajectory n).2.2.2 =
-      (0, -1 + 7/100 * (point n).1, -1 + 7/100 * (point n).2) := by
+      (0, -1 + 1/100 * (point n).1, -1 + 1/100 * (point n).2) := by
   unfold trajectory path
   rw [sameTail]
   change L 1 (phase (1/20) (1/100) n) = _
@@ -37,8 +37,8 @@ theorem multiplier_eq (n : ℕ) :
     unfold nextPhase
     rw [cosine_eq, sine_eq]
   rw [phase, rot]
-  change ((0 : ℝ), -1 + 7*1*(1/100 * (point n).1), -1 + 7*1*(1/100 * (point n).2)) = _
-  ext <;> simp <;> ring
+  change ((0 : ℝ), -1 + 1*(1/100 * (point n).1), -1 + 1*(1/100 * (point n).2)) = _
+  ext <;> simp
 
 theorem multiplier_injective : Function.Injective (fun n => (trajectory n).2.2.2) := by
   intro m n heq
@@ -47,7 +47,7 @@ theorem multiplier_injective : Function.Injective (fun n => (trajectory n).2.2.2
   have h := congrArg (fun x : V => x.2.1) heq
   apply first_injective
   change (point m).1 = (point n).1
-  change -1 + 7/100 * (point m).1 = -1 + 7/100 * (point n).1 at h
+  change -1 + 1/100 * (point m).1 = -1 + 1/100 * (point n).1 at h
   linarith only [h]
 
 theorem state_injective : Function.Injective trajectory :=
@@ -63,7 +63,7 @@ theorem aperiodic_ADMM :
       (¬ ∃ l, Tendsto trajectory atTop (𝓝 l)) ∧
       Function.Injective trajectory ∧ Function.Injective (fun n => (trajectory n).2.2.2) ∧
       (∀ n, strictBranch (trajectory n) (trajectory (n+1))) ∧
-      ∀ n, dot (residual (trajectory (n+1))) (residual (trajectory (n+1))) = 49/1002500 := by
+      ∀ n, dot (residual (trajectory (n+1))) (residual (trajectory (n+1))) = 1/1002500 := by
   obtain ⟨F,G,hF,hG,Fx,Fy,Gx,Gy⟩ := forms 1 (1/20) (by norm_num) good_standard
   have result : Realizes F G 1 (1/20) (1/100) :=
     realizes_of_signs (by norm_num) (by norm_num) (by norm_num) hF hG Fx Fy Gx Gy signs

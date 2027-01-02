@@ -50,6 +50,8 @@ end
 #print axioms Slack42.rotating
 #print axioms Slack42.gram_positive
 #print axioms Slack42.interpolate
+#print axioms Slack42.parameter_choice
+#print axioms Slack42.good_zero
 #print axioms Slack42.forms
 #print axioms Slack42.exact_sweep
 #print axioms Slack42.hessian_positive
